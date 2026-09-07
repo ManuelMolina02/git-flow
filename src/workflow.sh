@@ -1,8 +1,25 @@
 # [MODULE TARGET: src/workflow.sh]
 # Session/workflow state shared across commit and branch flows.
-session_origin_branch=''
-last_pushed_branch=''
+FLOW_ORIGIN_BRANCH=''
+FLOW_WORK_BRANCH=''
+FLOW_BRANCH_CREATED=0
+FLOW_SELECTED_COUNT=''
+FLOW_COMMIT_MESSAGE=''
+FLOW_COMMIT_HASH=''
+FLOW_PUSH_TARGET=''
+FLOW_FINAL_ACTION=''
+FLOW_TARGET_BRANCH=''
+FLOW_SYNC_DONE=0
+FLOW_MERGE_DONE=0
+FLOW_MERGE_PUSH_DONE=0
+FLOW_CLEANUP=''
+FLOW_LOCAL_BRANCH_DELETED=0
+FLOW_REMOTE_BRANCH_DELETED=0
+FLOW_FINAL_BRANCH=''
 
+# Compatibility names used by the branch and push modules.
+declare -n session_origin_branch=FLOW_ORIGIN_BRANCH
+last_pushed_branch=''
 
 # [MODULE TARGET: src/workflow.sh]
 # Commit orchestration: selected paths → stage → commit → push.
@@ -51,6 +68,26 @@ run_commit_cycle() {
     local -a commit_paths=()
     local message confirm branch file
 
+    FLOW_SELECTED_COUNT=''
+    FLOW_COMMIT_MESSAGE=''
+    FLOW_COMMIT_HASH=''
+    FLOW_PUSH_TARGET=''
+    FLOW_FINAL_ACTION=''
+    FLOW_TARGET_BRANCH=''
+    FLOW_SYNC_DONE=0
+    FLOW_MERGE_DONE=0
+    FLOW_MERGE_PUSH_DONE=0
+    FLOW_CLEANUP=''
+    FLOW_LOCAL_BRANCH_DELETED=0
+    FLOW_REMOTE_BRANCH_DELETED=0
+    FLOW_FINAL_BRANCH=''
+    FLOW_WORK_BRANCH=$(get_current_branch)
+    if [[ -n "$FLOW_ORIGIN_BRANCH" && "$FLOW_WORK_BRANCH" != "$FLOW_ORIGIN_BRANCH" ]]; then
+        FLOW_BRANCH_CREATED=1
+    else
+        FLOW_BRANCH_CREATED=0
+    fi
+
     load_changes
 
     if (( ${#files[@]} == 0 )); then
@@ -58,11 +95,13 @@ run_commit_cycle() {
         return 2
     fi
 
+    ui_render_progress
     if ! select_changes; then
         return 3
     fi
 
     collect_chosen_files chosen stage_paths commit_paths
+    FLOW_SELECTED_COUNT=${#chosen[@]}
     printf '\033[H\033[J'
 
     if (( ${#chosen[@]} == 0 )); then
@@ -80,6 +119,7 @@ run_commit_cycle() {
     print_selected_status_summary
 
     echo
+    ui_render_progress
     read -rp 'Commit message: ' message
 
     if [[ -z "$message" ]]; then
@@ -87,12 +127,15 @@ run_commit_cycle() {
         return 3
     fi
 
+    FLOW_COMMIT_MESSAGE="$message"
+
     branch=$(get_current_branch)
 
     echo
     printf '%bBranch:%b %s\n' "$BOLD" "$RESET" "$branch"
     printf '%bCommit:%b %s\n' "$BOLD" "$RESET" "$message"
     echo
+    ui_render_progress
     read -rp 'Commit and push? [Y/n] ' confirm
     confirm="${confirm:-Y}"
 
@@ -102,7 +145,6 @@ run_commit_cycle() {
     fi
 
     echo
-    echo 'Staging selected files...'
     if ! git add -A -- "${stage_paths[@]}"; then
         print_error 'git add failed.'
         return 1
@@ -113,21 +155,18 @@ run_commit_cycle() {
         return 3
     fi
 
-    echo 'Creating commit...'
     if ! git commit -m "$message" -- "${commit_paths[@]}"; then
         print_error 'git commit failed.'
         return 1
     fi
 
+    FLOW_COMMIT_HASH=$(git rev-parse --short HEAD)
     if ! push_current_branch; then
         print_error 'git push failed. The commit was preserved locally.'
         return 1
     fi
 
-    echo
-    printf '%b%b✓ Done.%b\n' "$GREEN" "$BOLD" "$RESET"
-    print_ok "Commit $(git rev-parse --short HEAD) created."
-    print_ok "Pushed → origin/$branch"
+    FLOW_PUSH_TARGET="origin/$branch"
 
     return 0
 }
@@ -165,13 +204,17 @@ cleanup_merged_branch() {
     echo
     printf '%bCleanup %s:%b\n\n' "$BOLD" "$source" "$RESET"
 
-    if [[ "$source" == "$session_origin_branch" ]]; then
+    FLOW_LOCAL_BRANCH_DELETED=0
+    FLOW_REMOTE_BRANCH_DELETED=0
+
+    if [[ "$source" == "$FLOW_ORIGIN_BRANCH" ]]; then
         print_warn 'This is the branch where the Git Up session started.'
         printf '[Enter] Keep branch\n'
         printf '[A]     Delete local + remote\n'
         printf '[L]     Delete local only\n'
         printf '[R]     Delete remote only\n'
         echo
+        ui_render_progress
         read -rp '> ' answer
         answer="${answer:-N}"
     else
@@ -180,6 +223,7 @@ cleanup_merged_branch() {
         printf '[R]     Delete remote only\n'
         printf '[N]     Keep branch\n'
         echo
+        ui_render_progress
         read -rp '> ' answer
         answer="${answer:-A}"
     fi
@@ -191,6 +235,7 @@ cleanup_merged_branch() {
                     print_error "Could not delete local branch '$source'."
                     return 1
                 fi
+                FLOW_LOCAL_BRANCH_DELETED=1
                 print_ok "Local branch $source deleted."
             fi
 
@@ -199,6 +244,7 @@ cleanup_merged_branch() {
                     print_error "Could not delete remote branch 'origin/$source'."
                     return 1
                 fi
+                FLOW_REMOTE_BRANCH_DELETED=1
                 print_ok "Remote branch origin/$source deleted."
             else
                 print_warn "Remote branch origin/$source does not exist."
@@ -213,6 +259,7 @@ cleanup_merged_branch() {
                     print_error "Could not delete local branch '$source'."
                     return 1
                 fi
+                FLOW_LOCAL_BRANCH_DELETED=1
                 print_ok "Local branch $source deleted."
             else
                 print_warn "Local branch $source does not exist."
@@ -225,6 +272,7 @@ cleanup_merged_branch() {
                     print_error "Could not delete remote branch 'origin/$source'."
                     return 1
                 fi
+                FLOW_REMOTE_BRANCH_DELETED=1
                 print_ok "Remote branch origin/$source deleted."
                 git fetch --prune origin >/dev/null 2>&1 || true
             else
@@ -234,10 +282,12 @@ cleanup_merged_branch() {
 
         N|n)
             print_ok "$source was preserved."
+            FLOW_CLEANUP='keep'
             ;;
 
         *)
             print_warn 'Invalid option. Branch was preserved.'
+            FLOW_CLEANUP='keep'
             ;;
     esac
 
@@ -248,6 +298,13 @@ integrate_current_branch() {
     local source target target_kind confirm
 
     source=$(get_current_branch)
+    FLOW_TARGET_BRANCH=''
+    FLOW_SYNC_DONE=0
+    FLOW_MERGE_DONE=0
+    FLOW_MERGE_PUSH_DONE=0
+    FLOW_CLEANUP=''
+    FLOW_LOCAL_BRANCH_DELETED=0
+    FLOW_REMOTE_BRANCH_DELETED=0
 
     if ! ensure_clean_worktree; then
         return 1
@@ -257,6 +314,7 @@ integrate_current_branch() {
         return 1
     fi
 
+    ui_render_progress
     if ! select_branch "Integrate $source into:" "$source"; then
         echo 'Integration cancelled.'
         return 1
@@ -264,6 +322,7 @@ integrate_current_branch() {
 
     target="$selected_branch"
     target_kind="$selected_branch_kind"
+    FLOW_TARGET_BRANCH="$target"
 
     echo
     printf '%bIntegration:%b\n' "$BOLD" "$RESET"
@@ -271,6 +330,7 @@ integrate_current_branch() {
     printf '      ↓\n'
     printf '  %s\n' "$target"
     echo
+    ui_render_progress
     read -rp 'Confirm integration? [Y/n] ' confirm
     confirm="${confirm:-Y}"
 
@@ -288,8 +348,7 @@ integrate_current_branch() {
         return 2
     fi
 
-    echo
-    printf 'Merging %s into %s...\n' "$source" "$target"
+    FLOW_SYNC_DONE=1
 
     if ! git merge "$source"; then
         if [[ -n "$(git diff --name-only --diff-filter=U)" ]]; then
@@ -301,8 +360,7 @@ integrate_current_branch() {
         return 2
     fi
 
-    print_ok "$source integrated into $target locally."
-
+    FLOW_MERGE_DONE=1
     if ! push_current_branch; then
         echo
         print_error "Remote rejected the push to $target."
@@ -311,9 +369,8 @@ integrate_current_branch() {
         return 4
     fi
 
-    echo
-    print_ok "$source → $target"
-    print_ok "Pushed → origin/$target"
+    FLOW_PUSH_TARGET="origin/$target"
+    FLOW_MERGE_PUSH_DONE=1
 
     cleanup_merged_branch "$source"
     return 0
@@ -330,15 +387,17 @@ post_push_menu() {
         echo
         printf '%bNext action:%b\n\n' "$BOLD" "$RESET"
         printf '[Enter] Stay on %s\n' "$current"
-        printf '[R]     Return to %s\n' "$session_origin_branch"
+        printf '[R]     Return to %s\n' "$FLOW_ORIGIN_BRANCH"
         printf '[B]     Choose another branch\n'
         printf '[M]     Integrate %s into another branch\n' "$current"
         echo
+        ui_render_progress
         read -rp '> ' answer
 
         case "$answer" in
             '')
                 echo
+                ui_render_progress
                 read -rp 'Push more changes from this branch? [Y/n] ' more
                 more="${more:-Y}"
 
@@ -346,20 +405,26 @@ post_push_menu() {
                     return 10
                 fi
 
-                print_ok "Finished on $(get_current_branch)."
+                FLOW_FINAL_ACTION='stay'
+                FLOW_TARGET_BRANCH=''
+                FLOW_FINAL_BRANCH=$(get_current_branch)
                 return 0
                 ;;
 
             R|r)
                 if return_to_origin_branch; then
-                    print_ok "Finished on $(get_current_branch)."
+                    FLOW_FINAL_ACTION='return_origin'
+                    FLOW_TARGET_BRANCH="$FLOW_ORIGIN_BRANCH"
+                    FLOW_FINAL_BRANCH=$(get_current_branch)
                     return 0
                 fi
                 ;;
 
             B|b)
                 if choose_and_switch_branch; then
-                    print_ok "Finished on $(get_current_branch)."
+                    FLOW_FINAL_ACTION='switch_branch'
+                    FLOW_TARGET_BRANCH=$(get_current_branch)
+                    FLOW_FINAL_BRANCH=$(get_current_branch)
                     return 0
                 fi
                 ;;
@@ -370,10 +435,11 @@ post_push_menu() {
 
                 case "$rc" in
                     0)
-                        print_ok "Finished on $(get_current_branch)."
+                        FLOW_FINAL_BRANCH=$(get_current_branch)
                         return 0
                         ;;
                     2|3|4)
+                        FLOW_FINAL_BRANCH=$(get_current_branch)
                         return 0
                         ;;
                     *)

@@ -2,14 +2,31 @@
 # Application orchestration only.
 # ---------- Main ----------
 main() {
-    local rc
+    local rc flow_completed=0
+
+    FLOW_ORIGIN_BRANCH=''
+    FLOW_WORK_BRANCH=''
+    FLOW_BRANCH_CREATED=0
+    FLOW_SELECTED_COUNT=''
+    FLOW_COMMIT_MESSAGE=''
+    FLOW_COMMIT_HASH=''
+    FLOW_PUSH_TARGET=''
+    FLOW_FINAL_ACTION=''
+    FLOW_TARGET_BRANCH=''
+    FLOW_SYNC_DONE=0
+    FLOW_MERGE_DONE=0
+    FLOW_MERGE_PUSH_DONE=0
+    FLOW_CLEANUP=''
+    FLOW_LOCAL_BRANCH_DELETED=0
+    FLOW_REMOTE_BRANCH_DELETED=0
+    FLOW_FINAL_BRANCH=''
 
     validate_repository
     validate_origin
     validate_git_operation_state
     validate_branch_state
 
-    session_origin_branch=$(get_current_branch)
+    FLOW_ORIGIN_BRANCH=$(get_current_branch)
 
     if ! has_worktree_changes; then
         print_ok 'Working tree clean.'
@@ -26,6 +43,7 @@ main() {
 
         case "$rc" in
             0)
+                flow_completed=1
                 post_push_menu
                 rc=$?
 
@@ -51,4 +69,9 @@ main() {
                 ;;
         esac
     done
+
+    if (( flow_completed )); then
+        FLOW_FINAL_BRANCH=$(get_current_branch)
+        ui_render_final_summary
+    fi
 }

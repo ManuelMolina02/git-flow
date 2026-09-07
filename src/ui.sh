@@ -38,3 +38,129 @@ print_warn() {
 print_error() {
     printf '%b✗ %s%b\n' "$RED" "$1" "$RESET" >&2
 }
+
+ui_render_progress() {
+    local rendered=0 detail=''
+
+    if [[ -n "${FLOW_ORIGIN_BRANCH:-}" && -n "${FLOW_WORK_BRANCH:-}" ]]; then
+        printf '%b✓%b %bBranch%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        printf '%b%s → %s%b\n' "$DIM" "$FLOW_ORIGIN_BRANCH" "$FLOW_WORK_BRANCH" "$RESET"
+        rendered=1
+    fi
+
+    if [[ -n "${FLOW_SELECTED_COUNT:-}" ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bFiles%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        printf '%b%s selected%b\n' "$DIM" "$FLOW_SELECTED_COUNT" "$RESET"
+        rendered=1
+    fi
+
+    if [[ -n "${FLOW_COMMIT_HASH:-}" ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bCommit%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        detail=${FLOW_COMMIT_MESSAGE:-$FLOW_COMMIT_HASH}
+        printf '%b%s%b\n' "$DIM" "$detail" "$RESET"
+        rendered=1
+    fi
+
+    if [[ -n "${FLOW_PUSH_TARGET:-}" ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bPush%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        printf '%b%s%b\n' "$DIM" "$FLOW_PUSH_TARGET" "$RESET"
+        rendered=1
+    fi
+
+    if [[ "${FLOW_MERGE_PUSH_DONE:-}" == '1' || "${FLOW_MERGE_DONE:-}" == '1' ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bIntegration%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        if [[ -n "${FLOW_TARGET_BRANCH:-}" ]]; then
+            printf '%b%s%b\n' "$DIM" "$FLOW_TARGET_BRANCH" "$RESET"
+        else
+            printf '%bcompleted%b\n' "$DIM" "$RESET"
+        fi
+        rendered=1
+    elif [[ "${FLOW_SYNC_DONE:-}" == '1' ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bSynchronization%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        printf '%b%s%b\n' "$DIM" "${FLOW_TARGET_BRANCH:-completed}" "$RESET"
+        rendered=1
+    fi
+
+    if [[ "${FLOW_LOCAL_BRANCH_DELETED:-}" == '1' || "${FLOW_REMOTE_BRANCH_DELETED:-}" == '1' || -n "${FLOW_CLEANUP:-}" ]]; then
+        (( rendered )) && printf '\n'
+        printf '%b✓%b %bCleanup%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
+        if [[ "${FLOW_LOCAL_BRANCH_DELETED:-}" == '1' && "${FLOW_REMOTE_BRANCH_DELETED:-}" == '1' ]]; then
+            detail='local and remote branches deleted'
+        elif [[ "${FLOW_LOCAL_BRANCH_DELETED:-}" == '1' ]]; then
+            detail='local branch deleted'
+        elif [[ "${FLOW_REMOTE_BRANCH_DELETED:-}" == '1' ]]; then
+            detail='remote branch deleted'
+        else
+            detail=$FLOW_CLEANUP
+        fi
+        printf '%b%s%b\n' "$DIM" "$detail" "$RESET"
+    fi
+}
+
+ui_render_final_summary() {
+    local branch='' commit='' integration='' synchronization='' action='' cleanup=''
+
+    if [[ -n "${FLOW_ORIGIN_BRANCH:-}" && -n "${FLOW_WORK_BRANCH:-}" ]]; then
+        branch="$FLOW_ORIGIN_BRANCH → $FLOW_WORK_BRANCH"
+    elif [[ -n "${FLOW_WORK_BRANCH:-}" ]]; then
+        branch=$FLOW_WORK_BRANCH
+    elif [[ -n "${FLOW_ORIGIN_BRANCH:-}" ]]; then
+        branch=$FLOW_ORIGIN_BRANCH
+    fi
+
+    if [[ -n "${FLOW_COMMIT_MESSAGE:-}" && -n "${FLOW_COMMIT_HASH:-}" ]]; then
+        commit="$FLOW_COMMIT_MESSAGE ($FLOW_COMMIT_HASH)"
+    elif [[ -n "${FLOW_COMMIT_HASH:-}" ]]; then
+        commit=$FLOW_COMMIT_HASH
+    fi
+
+    if [[ "${FLOW_MERGE_PUSH_DONE:-}" == '1' ]]; then
+        integration='merged and pushed'
+    elif [[ "${FLOW_MERGE_DONE:-}" == '1' ]]; then
+        integration='merged locally'
+    fi
+    if [[ -n "$integration" && -n "${FLOW_TARGET_BRANCH:-}" ]]; then
+        integration="$integration → $FLOW_TARGET_BRANCH"
+    fi
+
+    if [[ "${FLOW_SYNC_DONE:-}" == '1' && -n "${FLOW_TARGET_BRANCH:-}" ]]; then
+        synchronization=$FLOW_TARGET_BRANCH
+    fi
+
+    case "${FLOW_FINAL_ACTION:-}" in
+        stay)
+            action='stayed on current branch'
+            ;;
+        return_origin)
+            action="returned to ${FLOW_TARGET_BRANCH:-$FLOW_ORIGIN_BRANCH}"
+            ;;
+        switch_branch)
+            action="switched to ${FLOW_TARGET_BRANCH:-$FLOW_FINAL_BRANCH}"
+            ;;
+    esac
+
+    if [[ "${FLOW_LOCAL_BRANCH_DELETED:-}" == '1' && "${FLOW_REMOTE_BRANCH_DELETED:-}" == '1' ]]; then
+        cleanup='local and remote branches deleted'
+    elif [[ "${FLOW_LOCAL_BRANCH_DELETED:-}" == '1' ]]; then
+        cleanup='local branch deleted'
+    elif [[ "${FLOW_REMOTE_BRANCH_DELETED:-}" == '1' ]]; then
+        cleanup='remote branch deleted'
+    elif [[ -n "${FLOW_CLEANUP:-}" ]]; then
+        cleanup=$FLOW_CLEANUP
+    fi
+
+    [[ -n "$branch" ]] && printf '%bBranch%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$branch" "$RESET"
+    [[ -n "${FLOW_SELECTED_COUNT:-}" ]] && printf '%bChanges%b\n%b%s selected%b\n\n' "$BOLD" "$RESET" "$DIM" "$FLOW_SELECTED_COUNT" "$RESET"
+    [[ -n "$commit" ]] && printf '%bCommit%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$commit" "$RESET"
+    [[ -n "${FLOW_PUSH_TARGET:-}" ]] && printf '%bPush%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$FLOW_PUSH_TARGET" "$RESET"
+    [[ -n "$synchronization" ]] && printf '%bSynchronization%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$synchronization" "$RESET"
+    [[ -n "$integration" ]] && printf '%bIntegration%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$integration" "$RESET"
+    [[ -n "$action" ]] && printf '%bFinal action%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$action" "$RESET"
+    [[ -n "$cleanup" ]] && printf '%bCleanup%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$cleanup" "$RESET"
+    [[ -n "${FLOW_FINAL_BRANCH:-}" ]] && printf '%bFinished on%b\n%b%s%b\n' "$BOLD" "$RESET" "$DIM" "$FLOW_FINAL_BRANCH" "$RESET"
+}

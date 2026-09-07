@@ -37,8 +37,6 @@ fetch_prune() {
         print_error 'git fetch --prune failed.'
         return 1
     fi
-
-    print_ok 'Remote references updated.'
 }
 
 # [MODULE TARGET: src/branches.sh]
@@ -46,6 +44,8 @@ fetch_prune() {
 choose_work_branch() {
     local current answer new_branch
     current=$(get_current_branch)
+    FLOW_WORK_BRANCH="$current"
+    FLOW_BRANCH_CREATED=0
 
     echo
     printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
@@ -91,6 +91,8 @@ choose_work_branch() {
         fi
 
         if git switch -c "$new_branch"; then
+            FLOW_WORK_BRANCH="$new_branch"
+            FLOW_BRANCH_CREATED=1
             print_ok "Created and switched to $new_branch."
             return 0
         fi
@@ -148,7 +150,7 @@ draw_branch_selector() {
     current=$(get_current_branch)
 
     printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
-    printf '%bOrigin: %s   Current: %s%b\n' "$DIM" "$session_origin_branch" "$current" "$RESET"
+    printf '%bOrigin: %s   Current: %s%b\n' "$DIM" "$FLOW_ORIGIN_BRANCH" "$current" "$RESET"
     echo
     printf '%b%s%b\n\n' "$BOLD" "$title" "$RESET"
 
@@ -240,7 +242,6 @@ switch_to_branch() {
     current=$(get_current_branch)
 
     if [[ "$target" == "$current" ]]; then
-        print_ok "Already on $target."
         return 0
     fi
 
@@ -249,7 +250,6 @@ switch_to_branch() {
             print_error "Could not create local tracking branch '$target'."
             return 1
         fi
-        print_ok "Created local branch $target tracking origin/$target."
         return 0
     fi
 
@@ -258,7 +258,6 @@ switch_to_branch() {
         return 1
     fi
 
-    print_ok "Switched to $target."
     return 0
 }
 
@@ -273,7 +272,7 @@ sync_current_branch() {
             print_error "Could not fast-forward $branch. No automatic merge was created."
             return 1
         fi
-        print_ok "$branch synchronized with $upstream."
+        FLOW_SYNC_DONE=1
         return 0
     fi
 
@@ -289,7 +288,7 @@ sync_current_branch() {
             return 1
         fi
 
-        print_ok "$branch synchronized with origin/$branch."
+        FLOW_SYNC_DONE=1
         return 0
     fi
 
@@ -306,7 +305,7 @@ return_to_origin_branch() {
         return 1
     fi
 
-    if ! switch_to_branch "$session_origin_branch" 'local'; then
+    if ! switch_to_branch "$FLOW_ORIGIN_BRANCH" 'local'; then
         return 1
     fi
 
