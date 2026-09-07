@@ -15,20 +15,22 @@
         "CHANGELOG.md"
     ],
     "scripts": {
+        "check": "bash -n bin/git-up && bash -n config/defaults.sh && bash -n src/*.sh",
         "test": "bash tests/smoke-test.sh",
         "test:integration": "bash tests/integration-test.sh",
-        "test:all": "npm run test && npm run test:integration",
-        "check": "bash -n bin/git-up && bash -n config/defaults.sh && bash -n src/*.sh"
+        "test:all": "npm run test && npm run test:integration"
     },
     "keywords": [
         "git",
         "cli",
         "workflow",
+        "branch",
         "branches",
         "commit",
         "push",
         "merge",
-        "terminal"
+        "terminal",
+        "git-workflow"
     ],
     "engines": {
         "node": ">=18"
