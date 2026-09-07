@@ -4,8 +4,8 @@ set -u
 
 TEST_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_DIR=$(cd "$TEST_DIR/.." && pwd)
-GIT_UP_WIN=${GIT_UP_WIN:-C:/Users/manue/.local/bin/git-up}
-GIT_UP=$(cygpath -u "$GIT_UP_WIN")
+GIT_UP="$PROJECT_DIR/bin/git-up"
+GIT_UP_WIN=$(cygpath -w "$GIT_UP")
 PYTHON_EXE=${PYTHON_EXE:-python}
 BASH_EXE_WIN=${BASH_EXE_WIN:-C:/Program Files/Git/bin/bash.exe}
 RUN_ROOT=${RUN_ROOT:-$(mktemp -d "${TMPDIR:-/tmp}/git-up-v23-tests.XXXXXX")}

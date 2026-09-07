@@ -28,6 +28,7 @@ source "$ROOT_DIR/config/defaults.sh"
 source "$ROOT_DIR/src/ui.sh"
 source "$ROOT_DIR/src/git.sh"
 source "$ROOT_DIR/src/selector.sh"
+source "$ROOT_DIR/src/change-stats.sh"
 source "$ROOT_DIR/src/branches.sh"
 source "$ROOT_DIR/src/workflow.sh"
 

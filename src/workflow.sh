@@ -10,10 +10,12 @@ last_pushed_branch=''
 collect_chosen_files() {
     local -n out_files=$1
     local -n out_stage_paths=$2
+    local -n out_commit_paths=$3
     local i path original existing seen
 
     out_files=()
     out_stage_paths=()
+    out_commit_paths=()
 
     for i in "${!files[@]}"; do
         if ! is_selected "$i"; then
@@ -21,19 +23,20 @@ collect_chosen_files() {
         fi
 
         out_files+=("${files[$i]}")
+        out_stage_paths+=("${files[$i]}")
 
         for path in "${files[$i]}" "${original_paths[$i]}"; do
             [[ -z "$path" ]] && continue
             seen=0
 
-            for existing in "${out_stage_paths[@]}"; do
+            for existing in "${out_commit_paths[@]}"; do
                 if [[ "$existing" == "$path" ]]; then
                     seen=1
                     break
                 fi
             done
 
-            (( seen == 0 )) && out_stage_paths+=("$path")
+            (( seen == 0 )) && out_commit_paths+=("$path")
         done
     done
 }
@@ -45,6 +48,7 @@ collect_chosen_files() {
 run_commit_cycle() {
     local -a chosen=()
     local -a stage_paths=()
+    local -a commit_paths=()
     local message confirm branch file
 
     load_changes
@@ -58,7 +62,7 @@ run_commit_cycle() {
         return 3
     fi
 
-    collect_chosen_files chosen stage_paths
+    collect_chosen_files chosen stage_paths commit_paths
     printf '\033[H\033[J'
 
     if (( ${#chosen[@]} == 0 )); then
@@ -110,7 +114,7 @@ run_commit_cycle() {
     fi
 
     echo 'Creating commit...'
-    if ! git commit -m "$message" -- "${stage_paths[@]}"; then
+    if ! git commit -m "$message" -- "${commit_paths[@]}"; then
         print_error 'git commit failed.'
         return 1
     fi

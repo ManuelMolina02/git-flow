@@ -50,6 +50,10 @@ choose_work_branch() {
     echo
     printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
     printf '%bCurrent branch: %s%b\n' "$DIM" "$current" "$RESET"
+
+    echo
+    print_change_distribution
+
     echo
     read -rp "Create a new branch from $current? [Y/n] " answer
     answer="${answer:-Y}"
@@ -94,7 +98,6 @@ choose_work_branch() {
         print_error 'Could not create the branch.'
     done
 }
-
 
 # [MODULE TARGET: src/branches.sh]
 # ---------- Branch listing / selector ----------

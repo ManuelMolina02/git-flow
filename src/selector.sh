@@ -353,7 +353,7 @@ draw_help_menu() {
     printf '%-12s %-18s %s\n' 'SPACE' 'Toggle item' 'Select a file or the visible files inside a directory.'
     printf '%-12s %-18s %s\n' 'S' 'Select by type' 'Choose A/M/D/R/C/U and toggle that status group.'
     printf '%-12s %-18s %s\n' 'CTRL+A' 'Select scope' 'Select all changes, or only visible changes when filtered.'
-    printf '%-12s %-18s %s\n' 'CTRL+D' 'Clear selection' 'Deselect every selected change.'
+    printf '%-12s %-18s %s\n' 'CTRL+D / X' 'Clear selection' 'Deselect every selected change.'
 
     printf '\n%bFilters & Search%b\n' "$BOLD" "$RESET"
     printf '%-12s %-18s %s\n' 'F' 'Filter by type' 'Show only A/M/D/R/C/U; X clears the status filter.'
@@ -618,9 +618,9 @@ draw_change_selector() {
             printf '%b↑↓ Move   SPACE Select   TAB Expand/Collapse%b\n' "$DIM" "$RESET"
             printf '%bS Select type   F Filter   / Search   V Preview   ? Help%b\n' "$DIM" "$RESET"
             if view_is_filtered; then
-                printf '%bCTRL+A Visible   CTRL+D None   ENTER Confirm   ESC Cancel%b\n' "$DIM" "$RESET"
+                printf '%bCTRL+A Visible   CTRL+D/X None   ENTER Confirm   ESC Cancel%b\n' "$DIM" "$RESET"
             else
-                printf '%bCTRL+A All   CTRL+D None   ENTER Confirm   ESC Cancel%b\n' "$DIM" "$RESET"
+                printf '%bCTRL+A All   CTRL+D/X None   ENTER Confirm   ESC Cancel%b\n' "$DIM" "$RESET"
             fi
             ;;
     esac
@@ -650,7 +650,7 @@ prompt_selector_search() {
 }
 
 select_changes() {
-    local key k1 k2 type value i visible_count
+    local key k1 k2 type value i visible_count read_rc
 
     selector_mode='normal'
     selector_notice=''
@@ -658,7 +658,8 @@ select_changes() {
 
     while true; do
         draw_change_selector
-        IFS= read -rsn1 key
+        read_rc=0
+        IFS= read -rsn1 key || read_rc=$?
 
         if [[ "$selector_mode" == 'select_status' ]]; then
             if [[ "$key" == $'\x1b' ]]; then
@@ -710,6 +711,14 @@ select_changes() {
             else
                 selector_notice="Filter: $selector_filter"
             fi
+            continue
+        fi
+
+        if [[ -z "$key" && "$read_rc" -ne 0 ]]; then
+            for i in "${!selected[@]}"; do
+                selected[$i]=0
+            done
+            selector_notice='Selection cleared.'
             continue
         fi
 
@@ -841,7 +850,7 @@ select_changes() {
                 fi
                 ;;
 
-            $'\x04')
+            $'\x04'|x|X)
                 for i in "${!selected[@]}"; do
                     selected[$i]=0
                 done

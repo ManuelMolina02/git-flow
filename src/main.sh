@@ -6,8 +6,8 @@ main() {
 
     validate_repository
     validate_origin
-    validate_branch_state
     validate_git_operation_state
+    validate_branch_state
 
     session_origin_branch=$(get_current_branch)
 
