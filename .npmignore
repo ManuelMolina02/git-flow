@@ -1,0 +1,17 @@
+tests/
+.git/
+.github/
+
+*.log
+*.tmp
+*.temp
+*.swp
+
+.env
+.env.*
+
+.DS_Store
+Thumbs.db
+
+.vscode/
+.idea/

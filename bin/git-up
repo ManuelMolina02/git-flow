@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+# ============================================================
+# GIT-UP
+# CLI entrypoint
+# ============================================================
+
+SCRIPT_DIR="$(
+    cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1
+    pwd
+)"
+
+ROOT_DIR="$(
+    cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1
+    pwd
+)"
+
+# ============================================================
+# Configuration
+# ============================================================
+
+source "$ROOT_DIR/config/defaults.sh"
+
+# ============================================================
+# Core modules
+# ============================================================
+
+source "$ROOT_DIR/src/ui.sh"
+source "$ROOT_DIR/src/git.sh"
+source "$ROOT_DIR/src/selector.sh"
+source "$ROOT_DIR/src/branches.sh"
+source "$ROOT_DIR/src/workflow.sh"
+
+# ============================================================
+# Application entrypoint
+# ============================================================
+
+source "$ROOT_DIR/src/main.sh"
+
+main "$@"

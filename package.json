@@ -1,0 +1,34 @@
+{
+    "name": "git-flow-cli",
+    "version": "2.3.0",
+    "description": "Interactive Git workflow manager for branch, commit, push and integration workflows.",
+    "license": "MIT",
+    "bin": {
+        "git-up": "./bin/git-up"
+    },
+    "files": [
+        "bin",
+        "config",
+        "src",
+        "README.md",
+        "LICENSE",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "test": "bash tests/smoke-test.sh",
+        "test:integration": "bash tests/integration-test.sh",
+        "check": "bash -n bin/git-up && bash -n config/defaults.sh && bash -n src/*.sh"
+    },
+    "keywords": [
+        "git",
+        "cli",
+        "workflow",
+        "branches",
+        "commit",
+        "push",
+        "terminal"
+    ],
+    "engines": {
+        "node": ">=18"
+    }
+}
