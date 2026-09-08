@@ -3,10 +3,12 @@
 # Branch selector state
 declare -a branch_names=()
 declare -a branch_kinds=()
+declare -a branch_refs=()
 branch_cursor=0
 branch_offset=0
 selected_branch=''
 selected_branch_kind=''
+selected_branch_ref=''
 
 
 
@@ -113,9 +115,10 @@ build_branch_list() {
 
     branch_names=()
     branch_kinds=()
+    branch_refs=()
 
-    if ! local_refs=$(git for-each-ref --format='%(refname:short)' refs/heads) ||
-       ! remote_refs=$(git for-each-ref --format='%(refname:short)' refs/remotes/origin); then
+    if ! local_refs=$(git for-each-ref --format='%(refname)' refs/heads/) ||
+       ! remote_refs=$(git for-each-ref --format='%(refname)' refs/remotes/origin/); then
         print_error 'Could not read available branches.'
         return 1
     fi
@@ -123,20 +126,22 @@ build_branch_list() {
     [[ -z "$remote_refs" ]] || mapfile -t remotes < <(printf '%s\n' "$remote_refs" | LC_ALL=C sort)
 
     for branch in "${locals[@]}"; do
-        [[ -n "$exclude_branch" && "$branch" == "$exclude_branch" ]] && continue
-        branch_names+=("$branch")
+        short="${branch#refs/heads/}"
+        [[ -n "$exclude_branch" && "$short" == "$exclude_branch" ]] && continue
+        branch_names+=("$short")
         branch_kinds+=('local')
+        branch_refs+=("$branch")
     done
 
     for remote in "${remotes[@]}"; do
-        [[ "$remote" == 'origin/HEAD' ]] && continue
-        short="${remote#origin/}"
+        [[ "$remote" == 'refs/remotes/origin/HEAD' ]] && continue
+        short="${remote#refs/remotes/origin/}"
         [[ -z "$short" ]] && continue
         [[ -n "$exclude_branch" && "$short" == "$exclude_branch" ]] && continue
 
         local_found=0
         for branch in "${locals[@]}"; do
-            if [[ "$branch" == "$short" ]]; then
+            if [[ "$branch" == "refs/heads/$short" ]]; then
                 local_found=1
                 break
             fi
@@ -145,6 +150,7 @@ build_branch_list() {
         if (( local_found == 0 )); then
             branch_names+=("$short")
             branch_kinds+=('remote')
+            branch_refs+=("$remote")
         fi
     done
 }
@@ -197,6 +203,7 @@ select_branch() {
 
     selected_branch=''
     selected_branch_kind=''
+    selected_branch_ref=''
     build_branch_list "$exclude_branch" || return 1
 
     if (( ${#branch_names[@]} == 0 )); then
@@ -218,6 +225,7 @@ select_branch() {
         if [[ -z "$key" ]]; then
             selected_branch="${branch_names[$branch_cursor]}"
             selected_branch_kind="${branch_kinds[$branch_cursor]}"
+            selected_branch_ref="${branch_refs[$branch_cursor]}"
             cleanup_ui
             return 0
         fi
@@ -255,7 +263,16 @@ select_branch() {
 switch_to_branch() {
     local target="$1"
     local kind="${2:-local}"
-    local current
+    local current target_ref="${3:-}"
+    if [[ -z "$target_ref" ]]; then
+        target_ref="refs/heads/$target"
+        [[ "$kind" != remote ]] || target_ref="refs/remotes/origin/$target"
+    fi
+    case "$target_ref" in
+        refs/heads/*) target="${target_ref#refs/heads/}" ;;
+        refs/remotes/origin/*) target="${target_ref#refs/remotes/origin/}" ;;
+        *) return 1 ;;
+    esac
     current=$(get_current_branch) || return 1
 
     if [[ "$target" == "$current" ]]; then
@@ -263,19 +280,18 @@ switch_to_branch() {
     fi
 
     if [[ "$kind" == 'remote' ]] && ! local_branch_exists "$target"; then
-        if ! git switch --track -c "$target" "origin/$target"; then
+        if ! git switch --track -c "$target" "$target_ref"; then
             print_error "Could not create local tracking branch '$target'."
             return 1
         fi
-        return 0
-    fi
-
-    if ! git switch "$target"; then
+    # switch requires a branch name (a full ref would detach HEAD). Disable
+    # remote guessing; this operand can only select an existing local branch.
+    elif ! git -c core.warnAmbiguousRefs=false switch --no-guess -- "$target"; then
         print_error "Could not switch to $target."
         return 1
     fi
 
-    return 0
+    [[ "$(git symbolic-ref --quiet HEAD)" == "refs/heads/$target" ]]
 }
 
 sync_current_branch() {
@@ -294,7 +310,7 @@ sync_current_branch() {
     fi
 
     if remote_branch_exists "$branch"; then
-        if ! git branch --set-upstream-to="origin/$branch" "$branch" >/dev/null; then
+        if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null; then
             print_error "Could not configure upstream origin/$branch."
             return 1
         fi
@@ -357,7 +373,7 @@ choose_and_switch_branch() {
         return 0
     fi
 
-    if ! switch_to_branch "$selected_branch" "$selected_branch_kind"; then
+    if ! switch_to_branch "$selected_branch" "$selected_branch_kind" "$selected_branch_ref"; then
         return 1
     fi
 

@@ -146,7 +146,7 @@ push_current_branch() {
         git push --no-follow-tags origin "$refspec" || return 4
     elif remote_branch_exists "$branch"; then
         git push --no-follow-tags origin "$refspec" || return 4
-        if ! git branch --set-upstream-to="origin/$branch" "$branch" >/dev/null 2>&1; then
+        if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null 2>&1; then
             last_pushed_branch="$branch"
             FLOW_PUSH_TARGET="origin/$branch"
             print_error 'Push completed, but upstream configuration failed.'
@@ -158,6 +158,86 @@ push_current_branch() {
 
     last_pushed_branch="$branch"
     FLOW_PUSH_TARGET="origin/$branch"
+    return 0
+}
+
+# Delete only the local source snapshot included in the published integration.
+delete_integrated_local_branch() {
+    local source="$1" expected_oid="$2" integrated_oid="$3"
+    local source_ref="refs/heads/$source" worktrees record guard_dir original_hook target_ref
+
+    if [[ -z "$expected_oid" || -z "$integrated_oid" ]] ||
+       ! git merge-base --is-ancestor "$expected_oid" "$integrated_oid"; then
+        print_warn "Local branch $source was preserved: its commits could not be verified in the published integration."
+        return 1
+    fi
+
+    if ! worktrees=$(git worktree list --porcelain); then
+        print_warn "Local branch $source was preserved: could not verify worktrees."
+        return 1
+    fi
+    while IFS= read -r record; do
+        if [[ "$record" == "branch $source_ref" ]]; then
+            print_warn "Local branch $source was preserved: it is checked out in a worktree."
+            return 1
+        fi
+    done <<< "$worktrees"
+
+    original_hook=$(git rev-parse --path-format=absolute --git-path hooks/reference-transaction) || return 1
+    target_ref=$(git symbolic-ref --quiet HEAD) || return 1
+    guard_dir=$(mktemp -d "${TMPDIR:-/tmp}/git-up-ref-guard.XXXXXX") || return 1
+
+    # Keep branch -d's native worktree protection, and verify the expected OID
+    # again in its prepared transaction, while Git holds the reference lock.
+    # The hook is scoped to these commands; existing repository hooks still run.
+    if ! (
+        trap 'rm -f -- "$guard_dir/reference-transaction" "$guard_dir/prepared"; rmdir -- "$guard_dir"' EXIT
+        export GIT_UP_GUARD_REF="$source_ref" GIT_UP_GUARD_OID="$expected_oid"
+        export GIT_UP_GUARD_DIR="$guard_dir" GIT_UP_ORIGINAL_REF_HOOK="$original_hook"
+        export GIT_UP_ORIGINAL_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:-}"
+        cat > "$guard_dir/reference-transaction" <<'GIT_UP_REF_GUARD' || exit 1
+#!/usr/bin/env bash
+updates=$(cat) || exit 1
+if [[ -x "$GIT_UP_ORIGINAL_REF_HOOK" ]]; then
+    printf '%s\n' "$updates" |
+        GIT_CONFIG_PARAMETERS="$GIT_UP_ORIGINAL_CONFIG_PARAMETERS" \
+        "$GIT_UP_ORIGINAL_REF_HOOK" "$@" || exit $?
+fi
+[[ "$1" == prepared ]] || exit 0
+found=0
+while read -r old_oid new_oid ref; do
+    [[ "$ref" == "$GIT_UP_GUARD_REF" ]] || continue
+    found=1
+    # Some porcelain deletions omit old_oid. Read the ref under Git's lock
+    # instead of accepting the all-zero placeholder as an expected value.
+    current_oid=$(git rev-parse --verify "$ref") || exit 1
+    [[ "$current_oid" == "$GIT_UP_GUARD_OID" ]] || exit 1
+done <<< "$updates"
+(( found )) || exit 1
+worktrees=$(git worktree list --porcelain) || exit 1
+while IFS= read -r record; do
+    [[ "$record" != "branch $GIT_UP_GUARD_REF" ]] || exit 1
+done <<< "$worktrees"
+: > "$GIT_UP_GUARD_DIR/prepared"
+GIT_UP_REF_GUARD
+        chmod +x "$guard_dir/reference-transaction" || exit 1
+        # Probe hook support using a verification-only transaction. Older Git
+        # versions which do not invoke the guard must never reach deletion.
+        printf 'verify %s %s\n' "$source_ref" "$expected_oid" |
+            git -c "core.hooksPath=$guard_dir" update-ref --stdin || exit 1
+        [[ -f "$guard_dir/prepared" ]] || exit 1
+        # Use the integration destination for branch -d's ancestry check,
+        # rather than the source's potentially older upstream.
+        git -c "core.hooksPath=$guard_dir" \
+            -c "branch.$source.remote=." -c "branch.$source.merge=$target_ref" \
+            branch -d -- "$source" >/dev/null
+    ); then
+        print_error "Could not safely delete local branch '$source'. Its reference may have changed."
+        return 1
+    fi
+
+    FLOW_LOCAL_BRANCH_DELETED=1
+    print_ok "Local branch $source deleted."
     return 0
 }
 

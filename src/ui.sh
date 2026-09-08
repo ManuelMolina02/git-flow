@@ -84,7 +84,7 @@ ui_render_progress() {
         rendered=1
     fi
 
-    if [[ -n "${FLOW_COMMIT_HASH:-}" ]]; then
+    if [[ "${FLOW_COMMIT_CREATED:-0}" == 1 || -n "${FLOW_COMMIT_HASH:-}" ]]; then
         (( rendered )) && printf '\n'
         printf '%b✓%b %bCommit%b\n' "$GREEN" "$RESET" "$BOLD" "$RESET"
         detail=${FLOW_COMMIT_MESSAGE:-$FLOW_COMMIT_HASH}
@@ -146,6 +146,8 @@ ui_render_final_summary() {
         commit="$FLOW_COMMIT_MESSAGE ($FLOW_COMMIT_HASH)"
     elif [[ -n "${FLOW_COMMIT_HASH:-}" ]]; then
         commit=$FLOW_COMMIT_HASH
+    elif [[ "${FLOW_COMMIT_CREATED:-0}" == 1 ]]; then
+        commit="${FLOW_COMMIT_MESSAGE:-Local commit created} (hash unavailable)"
     fi
 
     if [[ "${FLOW_MERGE_PUSH_DONE:-}" == '1' ]]; then
@@ -186,7 +188,11 @@ ui_render_final_summary() {
     [[ -n "$branch" ]] && printf '%bBranch%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$branch" "$RESET"
     [[ -n "${FLOW_SELECTED_COUNT:-}" ]] && printf '%bChanges%b\n%b%s selected%b\n\n' "$BOLD" "$RESET" "$DIM" "$FLOW_SELECTED_COUNT" "$RESET"
     [[ -n "$commit" ]] && printf '%bCommit%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$commit" "$RESET"
-    [[ -n "${FLOW_PUSH_TARGET:-}" ]] && printf '%bPush%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$FLOW_PUSH_TARGET" "$RESET"
+    if [[ -n "${FLOW_PUSH_TARGET:-}" ]]; then
+        printf '%bPush%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$FLOW_PUSH_TARGET" "$RESET"
+    elif [[ "${FLOW_COMMIT_CREATED:-0}" == 1 ]]; then
+        printf '%bPush%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" 'Not completed; commit preserved locally' "$RESET"
+    fi
     [[ -n "$synchronization" ]] && printf '%bSynchronization%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$synchronization" "$RESET"
     [[ -n "$integration" ]] && printf '%bIntegration%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$integration" "$RESET"
     [[ -n "$action" ]] && printf '%bFinal action%b\n%b%s%b\n\n' "$BOLD" "$RESET" "$DIM" "$action" "$RESET"

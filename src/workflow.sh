@@ -6,6 +6,7 @@
 declare -A FLOW_CYCLE_DEFAULTS=(
     [FLOW_WORK_BRANCH]='' [FLOW_BRANCH_CREATED]=0
     [FLOW_SELECTED_COUNT]='' [FLOW_COMMIT_MESSAGE]='' [FLOW_COMMIT_HASH]=''
+    [FLOW_INDEX_UPDATED]=0 [FLOW_COMMIT_CREATED]=0
     [FLOW_PUSH_TARGET]='' [FLOW_FINAL_ACTION]='' [FLOW_TARGET_BRANCH]=''
     [FLOW_SYNC_DONE]=0 [FLOW_MERGE_DONE]=0 [FLOW_MERGE_PUSH_DONE]=0
     [FLOW_CLEANUP]='' [FLOW_LOCAL_BRANCH_DELETED]=0
@@ -37,8 +38,12 @@ remember_completed_cycle() {
 
 restore_completed_cycle() {
     local field
-    # A newer local commit (even with a failed push) must retain its own result.
-    if [[ -z "$FLOW_COMMIT_HASH" && -n "${FLOW_LAST_COMPLETED[FLOW_COMMIT_HASH]:-}" ]]; then
+    # Completed effects take priority, even when their metadata is unavailable.
+    if [[ "$FLOW_INDEX_UPDATED" == 0 && "$FLOW_COMMIT_CREATED" == 0 &&
+          -z "$FLOW_COMMIT_HASH" && -z "$FLOW_PUSH_TARGET" &&
+          "$FLOW_SYNC_DONE" == 0 && "$FLOW_MERGE_DONE" == 0 &&
+          "$FLOW_LOCAL_BRANCH_DELETED" == 0 && "$FLOW_REMOTE_BRANCH_DELETED" == 0 &&
+          -n "${FLOW_LAST_COMPLETED[FLOW_COMMIT_HASH]:-}" ]]; then
         for field in "${!FLOW_LAST_COMPLETED[@]}"; do
             printf -v "$field" '%s' "${FLOW_LAST_COMPLETED[$field]}"
         done
@@ -96,7 +101,7 @@ run_commit_cycle() {
     local -a chosen=()
     local -a stage_paths=()
     local -a commit_paths=()
-    local message confirm branch file rc
+    local message confirm branch file rc index_before index_after stage_rc
 
     reset_flow_cycle
     FLOW_WORK_BRANCH=$(get_current_branch) || return 1
@@ -161,7 +166,21 @@ run_commit_cycle() {
     fi
 
     echo
-    if ! git --literal-pathspecs add -A -- "${stage_paths[@]}"; then
+    if ! index_before=$(git write-tree); then
+        print_error 'Could not read the index before staging.'
+        return 1
+    fi
+    stage_rc=0
+    git --literal-pathspecs add -A -- "${stage_paths[@]}" || stage_rc=$?
+    if ! index_after=$(git write-tree); then
+        # Staging may have persisted changes; do not restore an older snapshot
+        # when its outcome cannot be verified.
+        FLOW_INDEX_UPDATED=1
+        print_error 'Could not verify the index after staging.'
+        return 1
+    fi
+    [[ "$index_before" == "$index_after" ]] || FLOW_INDEX_UPDATED=1
+    if (( stage_rc != 0 )); then
         print_error 'git add failed.'
         return 1
     fi
@@ -182,7 +201,12 @@ run_commit_cycle() {
         return 1
     fi
 
-    FLOW_COMMIT_HASH=$(git rev-parse --short HEAD) || return 1
+    FLOW_COMMIT_CREATED=1
+    if ! FLOW_COMMIT_HASH=$(git rev-parse --short HEAD); then
+        FLOW_COMMIT_HASH=''
+        print_error 'The commit was created locally, but its hash could not be read. Push was not attempted.'
+        return 1
+    fi
     push_current_branch
     rc=$?
     if (( rc != 0 )); then
@@ -233,6 +257,7 @@ cleanup_failed() {
 cleanup_merged_branch() {
     local source="$1"
     local remote_source_oid="${2:-}" integrated_oid="${3:-}"
+    local local_source_oid="${4:-}"
     local answer rc
 
     echo
@@ -272,13 +297,10 @@ cleanup_merged_branch() {
     case "$answer" in
         A|a)
             if local_branch_exists "$source"; then
-                if ! git branch -d "$source"; then
-                    print_error "Could not delete local branch '$source'."
+                if ! delete_integrated_local_branch "$source" "$local_source_oid" "$integrated_oid"; then
                     cleanup_failed
                     return $?
                 fi
-                FLOW_LOCAL_BRANCH_DELETED=1
-                print_ok "Local branch $source deleted."
             else
                 rc=$?
                 if (( rc != 1 )); then
@@ -301,13 +323,10 @@ cleanup_merged_branch() {
 
         L|l)
             if local_branch_exists "$source"; then
-                if ! git branch -d "$source"; then
-                    print_error "Could not delete local branch '$source'."
+                if ! delete_integrated_local_branch "$source" "$local_source_oid" "$integrated_oid"; then
                     cleanup_failed
                     return $?
                 fi
-                FLOW_LOCAL_BRANCH_DELETED=1
-                print_ok "Local branch $source deleted."
             else
                 rc=$?
                 if (( rc != 1 )); then
@@ -347,7 +366,7 @@ cleanup_merged_branch() {
 
 integrate_current_branch() {
     local source target target_kind confirm
-    local remote_source_oid integrated_oid rc conflicts
+    local local_source_oid remote_source_oid integrated_oid published_record rc conflicts
 
     source=$(get_current_branch) || return 1
     FLOW_TARGET_BRANCH=''
@@ -367,6 +386,7 @@ integrate_current_branch() {
     fi
 
     # Keep this snapshot unchanged through merge, push and the cleanup prompt.
+    local_source_oid=$(git rev-parse --verify "refs/heads/$source^{commit}") || return 1
     remote_source_oid=$(git rev-parse --verify "refs/remotes/origin/$source" 2>/dev/null || true)
 
     ui_render_progress
@@ -396,7 +416,7 @@ integrate_current_branch() {
         return 2
     fi
 
-    if ! switch_to_branch "$target" "$target_kind"; then
+    if ! switch_to_branch "$target" "$target_kind" "$selected_branch_ref"; then
         return 1
     fi
 
@@ -407,7 +427,7 @@ integrate_current_branch() {
 
     FLOW_SYNC_DONE=1
 
-    if ! git merge "$source"; then
+    if ! git merge "$local_source_oid"; then
         if ! conflicts=$(git diff --name-only --diff-filter=U); then
             print_error 'Could not determine the state of the failed merge.'
             return 1
@@ -421,8 +441,12 @@ integrate_current_branch() {
         return 1
     fi
 
-    FLOW_MERGE_DONE=1
     integrated_oid=$(git rev-parse --verify HEAD) || return 1
+    if ! git merge-base --is-ancestor "$local_source_oid" "$integrated_oid"; then
+        print_error 'The destination does not contain the selected source commit.'
+        return 1
+    fi
+    FLOW_MERGE_DONE=1
     push_current_branch
     rc=$?
     if (( rc != 0 )); then
@@ -433,9 +457,14 @@ integrate_current_branch() {
         return "$rc"
     fi
 
+    if ! published_record=$(git ls-remote --refs origin "refs/heads/$target") ||
+       [[ "$published_record" != "$integrated_oid"$'\t'"refs/heads/$target" ]]; then
+        print_error 'Could not verify the published integration. No branch cleanup was performed.'
+        return 4
+    fi
     FLOW_MERGE_PUSH_DONE=1
 
-    cleanup_merged_branch "$source" "$remote_source_oid" "$integrated_oid"
+    cleanup_merged_branch "$source" "$remote_source_oid" "$integrated_oid" "$local_source_oid"
     return $?
 }
 

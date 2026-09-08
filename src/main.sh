@@ -11,7 +11,7 @@ finish_flow() {
         rc=1
     fi
 
-    if [[ -n "$FLOW_COMMIT_HASH" || -n "$FLOW_PUSH_TARGET" ||
+    if [[ "$FLOW_COMMIT_CREATED" == 1 || -n "$FLOW_COMMIT_HASH" || -n "$FLOW_PUSH_TARGET" ||
           "$FLOW_SYNC_DONE" == 1 || "$FLOW_MERGE_DONE" == 1 || -n "$FLOW_CLEANUP" ]]; then
         ui_render_final_summary
     fi
