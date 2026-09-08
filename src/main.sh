@@ -1,9 +1,55 @@
 # [MODULE TARGET: src/main.sh]
 # Application orchestration only.
+# Preserve completed stages while returning the actual outcome to the caller.
+finish_flow() {
+    local rc="$1" final_branch
+
+    if final_branch=$(get_current_branch); then
+        FLOW_FINAL_BRANCH=$final_branch
+    elif (( rc == 0 )); then
+        rc=1
+    fi
+
+    if [[ -n "$FLOW_COMMIT_HASH" || -n "$FLOW_PUSH_TARGET" ||
+          "$FLOW_SYNC_DONE" == 1 || "$FLOW_MERGE_DONE" == 1 || -n "$FLOW_CLEANUP" ]]; then
+        ui_render_final_summary
+    fi
+
+    case "$rc" in
+        0) FLOW_RESULT='success' ;;
+        2)
+            FLOW_RESULT='cancelled'
+            print_warn 'Flow cancelled; completed operations were preserved.'
+            ;;
+        3)
+            FLOW_RESULT='conflict'
+            print_error 'Flow stopped: merge conflicts remain unresolved.'
+            ;;
+        4)
+            FLOW_RESULT='push_failed'
+            print_error 'Flow stopped: push failed or was rejected; local commits were preserved.'
+            ;;
+        5)
+            FLOW_RESULT='cleanup_blocked'
+            print_error 'Flow stopped: cleanup failed or was blocked.'
+            ;;
+        6)
+            FLOW_RESULT='cleanup_partial'
+            print_error 'Flow stopped: cleanup only partially completed.'
+            ;;
+        *)
+            FLOW_RESULT='error'
+            print_error 'Flow stopped because an operation failed.'
+            ;;
+    esac
+    return "$rc"
+}
+
 # ---------- Main ----------
 main() {
-    local rc flow_completed=0
+    local rc
 
+    FLOW_RESULT='pending'
     FLOW_ORIGIN_BRANCH=''
     FLOW_WORK_BRANCH=''
     FLOW_BRANCH_CREATED=0
@@ -26,15 +72,26 @@ main() {
     validate_git_operation_state
     validate_branch_state
 
-    FLOW_ORIGIN_BRANCH=$(get_current_branch)
+    FLOW_ORIGIN_BRANCH=$(get_current_branch) || { finish_flow 1; return $?; }
 
-    if ! has_worktree_changes; then
-        print_ok 'Working tree clean.'
-        exit 0
+    if has_worktree_changes; then
+        :
+    else
+        rc=$?
+        if (( rc == 1 )); then
+            print_ok 'Working tree clean.'
+            finish_flow 0
+        else
+            finish_flow 1
+        fi
+        return $?
     fi
 
-    if ! choose_work_branch; then
-        exit 1
+    choose_work_branch
+    rc=$?
+    if (( rc != 0 )); then
+        finish_flow "$rc"
+        return $?
     fi
 
     while true; do
@@ -43,7 +100,6 @@ main() {
 
         case "$rc" in
             0)
-                flow_completed=1
                 post_push_menu
                 rc=$?
 
@@ -54,24 +110,16 @@ main() {
                 break
                 ;;
 
-            2)
-                break
-                ;;
-
-            3)
-                # User cancelled/selected nothing/empty message.
-                # Keep the repository untouched and finish cleanly.
+            11)
+                rc=0
                 break
                 ;;
 
             *)
-                exit 1
+                break
                 ;;
         esac
     done
 
-    if (( flow_completed )); then
-        FLOW_FINAL_BRANCH=$(get_current_branch)
-        ui_render_final_summary
-    fi
+    finish_flow "$rc"
 }

@@ -43,7 +43,7 @@ fetch_prune() {
 # ---------- Branch creation ----------
 choose_work_branch() {
     local current answer new_branch
-    current=$(get_current_branch)
+    current=$(get_current_branch) || return 1
     FLOW_WORK_BRANCH="$current"
     FLOW_BRANCH_CREATED=0
 
@@ -52,10 +52,10 @@ choose_work_branch() {
     printf '%bCurrent branch: %s%b\n' "$DIM" "$current" "$RESET"
 
     echo
-    print_change_distribution
+    print_change_distribution || return 1
 
     echo
-    read -rp "Create a new branch from $current? [Y/n] " answer
+    read -rp "Create a new branch from $current? [Y/n] " answer || return 2
     answer="${answer:-Y}"
 
     if [[ ! "$answer" =~ ^[Yy]$ ]]; then
@@ -68,7 +68,7 @@ choose_work_branch() {
 
     while true; do
         echo
-        read -rp 'New branch name: ' new_branch
+        read -rp 'New branch name: ' new_branch || return 2
 
         if [[ -z "$new_branch" ]]; then
             print_error 'Branch name cannot be empty.'
@@ -98,6 +98,7 @@ choose_work_branch() {
         fi
 
         print_error 'Could not create the branch.'
+        return 1
     done
 }
 
@@ -105,15 +106,20 @@ choose_work_branch() {
 # ---------- Branch listing / selector ----------
 build_branch_list() {
     local exclude_branch="${1:-}"
-    local branch remote short local_found
+    local branch remote short local_found local_refs remote_refs
     local -a locals=()
     local -a remotes=()
 
     branch_names=()
     branch_kinds=()
 
-    mapfile -t locals < <(git for-each-ref --format='%(refname:short)' refs/heads | LC_ALL=C sort)
-    mapfile -t remotes < <(git for-each-ref --format='%(refname:short)' refs/remotes/origin | LC_ALL=C sort)
+    if ! local_refs=$(git for-each-ref --format='%(refname:short)' refs/heads) ||
+       ! remote_refs=$(git for-each-ref --format='%(refname:short)' refs/remotes/origin); then
+        print_error 'Could not read available branches.'
+        return 1
+    fi
+    [[ -z "$local_refs" ]] || mapfile -t locals < <(printf '%s\n' "$local_refs" | LC_ALL=C sort)
+    [[ -z "$remote_refs" ]] || mapfile -t remotes < <(printf '%s\n' "$remote_refs" | LC_ALL=C sort)
 
     for branch in "${locals[@]}"; do
         [[ -n "$exclude_branch" && "$branch" == "$exclude_branch" ]] && continue
@@ -182,7 +188,9 @@ select_branch() {
     local exclude_branch="${2:-}"
     local key k1 k2
 
-    build_branch_list "$exclude_branch"
+    selected_branch=''
+    selected_branch_kind=''
+    build_branch_list "$exclude_branch" || return 1
 
     if (( ${#branch_names[@]} == 0 )); then
         print_warn 'No available branches found.'
@@ -196,7 +204,10 @@ select_branch() {
 
     while true; do
         draw_branch_selector "$title"
-        IFS= read -rsn1 key
+        if ! IFS= read -rsn1 key; then
+            cleanup_ui
+            return 2
+        fi
 
         if [[ -z "$key" ]]; then
             selected_branch="${branch_names[$branch_cursor]}"
@@ -212,7 +223,7 @@ select_branch() {
 
             if [[ -z "$k1" ]]; then
                 cleanup_ui
-                return 1
+                return 2
             fi
 
             if [[ "$k1" == '[' ]]; then
@@ -239,7 +250,7 @@ switch_to_branch() {
     local target="$1"
     local kind="${2:-local}"
     local current
-    current=$(get_current_branch)
+    current=$(get_current_branch) || return 1
 
     if [[ "$target" == "$current" ]]; then
         return 0
@@ -262,9 +273,9 @@ switch_to_branch() {
 }
 
 sync_current_branch() {
-    local branch upstream
-    branch=$(get_current_branch)
-    upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
+    local branch upstream rc
+    branch=$(get_current_branch) || return 1
+    upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return 1
 
     if [[ -n "$upstream" ]]; then
         printf 'Synchronizing %s with %s...\n' "$branch" "$upstream"
@@ -290,6 +301,9 @@ sync_current_branch() {
 
         FLOW_SYNC_DONE=1
         return 0
+    else
+        rc=$?
+        (( rc == 1 )) || return 1
     fi
 
     print_warn "$branch has no remote counterpart. Nothing to pull."
@@ -313,7 +327,7 @@ return_to_origin_branch() {
 }
 
 choose_and_switch_branch() {
-    local current
+    local current rc
 
     if ! ensure_clean_worktree; then
         return 1
@@ -323,11 +337,13 @@ choose_and_switch_branch() {
         return 1
     fi
 
-    current=$(get_current_branch)
+    current=$(get_current_branch) || return 1
 
-    if ! select_branch 'Choose a branch:'; then
-        echo 'Branch selection cancelled.'
-        return 1
+    select_branch 'Choose a branch:'
+    rc=$?
+    if (( rc != 0 )); then
+        (( rc != 2 )) || echo 'Branch selection cancelled.'
+        return "$rc"
     fi
 
     if [[ "$selected_branch" == "$current" ]]; then

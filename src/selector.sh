@@ -375,7 +375,7 @@ show_help_menu() {
 
     while true; do
         draw_help_menu
-        IFS= read -rsn1 key
+        IFS= read -rsn1 key || return 2
 
         [[ -z "$key" ]] && return 0
 
@@ -414,32 +414,32 @@ preview_change() {
 
     if [[ "$status" == '??' ]]; then
         printf '\n%bUntracked file%b\n\n' "$CYAN" "$RESET"
-        git --no-pager diff --no-index --color=always -- /dev/null "$file" || true
+        git --literal-pathspecs --no-pager diff --no-index --color=always -- /dev/null "$file" || true
         has_preview=1
     else
         # X (first porcelain column) represents the index/staged state.
         if [[ "$x_status" != ' ' && "$x_status" != '?' ]]; then
-            if ! git --no-pager diff --cached --quiet -- "${preview_paths[@]}"; then
+            if ! git --literal-pathspecs --no-pager diff --cached --quiet -- "${preview_paths[@]}"; then
                 printf '\n%bStaged changes%b\n\n' "$GREEN" "$RESET"
-                git --no-pager diff --cached --color=always -- "${preview_paths[@]}" || true
+                git --literal-pathspecs --no-pager diff --cached --color=always -- "${preview_paths[@]}" || true
                 has_preview=1
             fi
         fi
 
         # Y (second porcelain column) represents the working-tree state.
         if [[ "$y_status" != ' ' && "$y_status" != '?' ]]; then
-            if ! git --no-pager diff --quiet -- "${preview_paths[@]}"; then
+            if ! git --literal-pathspecs --no-pager diff --quiet -- "${preview_paths[@]}"; then
                 printf '\n%bUnstaged changes%b\n\n' "$YELLOW" "$RESET"
-                git --no-pager diff --color=always -- "${preview_paths[@]}" || true
+                git --literal-pathspecs --no-pager diff --color=always -- "${preview_paths[@]}" || true
                 has_preview=1
             fi
         fi
 
         # Defensive fallback for status combinations Git may report differently.
         if (( has_preview == 0 )); then
-            if ! git --no-pager diff HEAD --quiet -- "${preview_paths[@]}" 2>/dev/null; then
+            if ! git --literal-pathspecs --no-pager diff HEAD --quiet -- "${preview_paths[@]}" 2>/dev/null; then
                 printf '\n%bChanges against HEAD%b\n\n' "$CYAN" "$RESET"
-                git --no-pager diff HEAD --color=always -- "${preview_paths[@]}" || true
+                git --literal-pathspecs --no-pager diff HEAD --color=always -- "${preview_paths[@]}" || true
                 has_preview=1
             fi
         fi
@@ -451,7 +451,7 @@ preview_change() {
 
     printf '\n%bPress any key to return to the selector...%b' "$DIM" "$RESET"
     local return_key extra_key
-    IFS= read -rsn1 return_key
+    IFS= read -rsn1 return_key || return 2
 
     # Drain the remaining bytes of an escape sequence (for example arrow keys)
     # so they are not interpreted as selector commands after the preview closes.
@@ -636,7 +636,10 @@ prompt_selector_search() {
     echo
     printf '%bSearch term (Enter clears): %b' "$BOLD" "$RESET"
     printf '%b' "$SHOW_CURSOR"
-    IFS= read -r search_term
+    if ! IFS= read -r search_term; then
+        cleanup_ui
+        return 2
+    fi
     printf '%b' "$HIDE_CURSOR"
 
     selector_search="$search_term"
@@ -650,7 +653,7 @@ prompt_selector_search() {
 }
 
 select_changes() {
-    local key k1 k2 type value i visible_count read_rc
+    local key k1 k2 type value i visible_count
 
     selector_mode='normal'
     selector_notice=''
@@ -658,8 +661,10 @@ select_changes() {
 
     while true; do
         draw_change_selector
-        read_rc=0
-        IFS= read -rsn1 key || read_rc=$?
+        if ! IFS= read -rsn1 key; then
+            cleanup_ui
+            return 2
+        fi
 
         if [[ "$selector_mode" == 'select_status' ]]; then
             if [[ "$key" == $'\x1b' ]]; then
@@ -714,14 +719,6 @@ select_changes() {
             continue
         fi
 
-        if [[ -z "$key" && "$read_rc" -ne 0 ]]; then
-            for i in "${!selected[@]}"; do
-                selected[$i]=0
-            done
-            selector_notice='Selection cleared.'
-            continue
-        fi
-
         if [[ -z "$key" ]]; then
             break
         fi
@@ -734,7 +731,7 @@ select_changes() {
             if [[ -z "$k1" ]]; then
                 cleanup_ui
                 echo 'Cancelled.'
-                return 1
+                return 2
             fi
 
             if [[ "$k1" == '[' ]]; then
@@ -812,7 +809,10 @@ select_changes() {
                 ;;
 
             '/')
-                prompt_selector_search
+                if ! prompt_selector_search; then
+                    cleanup_ui
+                    return 2
+                fi
                 ;;
 
             v|V)
@@ -831,12 +831,18 @@ select_changes() {
                     continue
                 fi
 
-                preview_change "${visible_file_indexes[$selector_cursor]}"
+                if ! preview_change "${visible_file_indexes[$selector_cursor]}"; then
+                    cleanup_ui
+                    return 2
+                fi
                 ;;
 
             '?')
                 selector_notice=''
-                show_help_menu
+                if ! show_help_menu; then
+                    cleanup_ui
+                    return 2
+                fi
                 ;;
 
             $'\x01')
