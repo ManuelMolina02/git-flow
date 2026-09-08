@@ -3,27 +3,53 @@
 # Workflow return codes: 0 success, 1 operational error, 2 cancellation,
 # 3 conflict, 4 push failure/rejection, 5 cleanup blocked, 6 cleanup partial.
 # Internal control codes: 10 another cycle, 11 no changes to commit.
-FLOW_RESULT='pending'
-FLOW_ORIGIN_BRANCH=''
-FLOW_WORK_BRANCH=''
-FLOW_BRANCH_CREATED=0
-FLOW_SELECTED_COUNT=''
-FLOW_COMMIT_MESSAGE=''
-FLOW_COMMIT_HASH=''
-FLOW_PUSH_TARGET=''
-FLOW_FINAL_ACTION=''
-FLOW_TARGET_BRANCH=''
-FLOW_SYNC_DONE=0
-FLOW_MERGE_DONE=0
-FLOW_MERGE_PUSH_DONE=0
-FLOW_CLEANUP=''
-FLOW_LOCAL_BRANCH_DELETED=0
-FLOW_REMOTE_BRANCH_DELETED=0
-FLOW_FINAL_BRANCH=''
+declare -A FLOW_CYCLE_DEFAULTS=(
+    [FLOW_WORK_BRANCH]='' [FLOW_BRANCH_CREATED]=0
+    [FLOW_SELECTED_COUNT]='' [FLOW_COMMIT_MESSAGE]='' [FLOW_COMMIT_HASH]=''
+    [FLOW_PUSH_TARGET]='' [FLOW_FINAL_ACTION]='' [FLOW_TARGET_BRANCH]=''
+    [FLOW_SYNC_DONE]=0 [FLOW_MERGE_DONE]=0 [FLOW_MERGE_PUSH_DONE]=0
+    [FLOW_CLEANUP]='' [FLOW_LOCAL_BRANCH_DELETED]=0
+    [FLOW_REMOTE_BRANCH_DELETED]=0 [FLOW_FINAL_BRANCH]=''
+)
+declare -A FLOW_LAST_COMPLETED=()
+
+reset_flow_cycle() {
+    local field
+    for field in "${!FLOW_CYCLE_DEFAULTS[@]}"; do
+        printf -v "$field" '%s' "${FLOW_CYCLE_DEFAULTS[$field]}"
+    done
+}
+
+reset_flow_session() {
+    FLOW_RESULT='pending'
+    FLOW_ORIGIN_BRANCH=''
+    FLOW_LAST_COMPLETED=()
+    last_pushed_branch=''
+    reset_flow_cycle
+}
+
+remember_completed_cycle() {
+    local field
+    for field in "${!FLOW_CYCLE_DEFAULTS[@]}"; do
+        FLOW_LAST_COMPLETED[$field]=${!field}
+    done
+}
+
+restore_completed_cycle() {
+    local field
+    # A newer local commit (even with a failed push) must retain its own result.
+    if [[ -z "$FLOW_COMMIT_HASH" && -n "${FLOW_LAST_COMPLETED[FLOW_COMMIT_HASH]:-}" ]]; then
+        for field in "${!FLOW_LAST_COMPLETED[@]}"; do
+            printf -v "$field" '%s' "${FLOW_LAST_COMPLETED[$field]}"
+        done
+    fi
+    return 0
+}
+
+reset_flow_session
 
 # Compatibility names used by the branch and push modules.
 declare -n session_origin_branch=FLOW_ORIGIN_BRANCH
-last_pushed_branch=''
 
 # [MODULE TARGET: src/workflow.sh]
 # Commit orchestration: selected paths → stage → commit → push.
@@ -72,19 +98,7 @@ run_commit_cycle() {
     local -a commit_paths=()
     local message confirm branch file rc
 
-    FLOW_SELECTED_COUNT=''
-    FLOW_COMMIT_MESSAGE=''
-    FLOW_COMMIT_HASH=''
-    FLOW_PUSH_TARGET=''
-    FLOW_FINAL_ACTION=''
-    FLOW_TARGET_BRANCH=''
-    FLOW_SYNC_DONE=0
-    FLOW_MERGE_DONE=0
-    FLOW_MERGE_PUSH_DONE=0
-    FLOW_CLEANUP=''
-    FLOW_LOCAL_BRANCH_DELETED=0
-    FLOW_REMOTE_BRANCH_DELETED=0
-    FLOW_FINAL_BRANCH=''
+    reset_flow_cycle
     FLOW_WORK_BRANCH=$(get_current_branch) || return 1
     if [[ -n "$FLOW_ORIGIN_BRANCH" && "$FLOW_WORK_BRANCH" != "$FLOW_ORIGIN_BRANCH" ]]; then
         FLOW_BRANCH_CREATED=1

@@ -4,6 +4,7 @@
 declare -a branch_names=()
 declare -a branch_kinds=()
 branch_cursor=0
+branch_offset=0
 selected_branch=''
 selected_branch_kind=''
 
@@ -152,19 +153,22 @@ draw_branch_selector() {
     local title="$1"
     local current count idx pointer kind suffix
 
-    printf '\033[H\033[J'
+    count=${#branch_names[@]}
+    (( branch_cursor >= count )) && branch_cursor=$((count - 1))
+    (( branch_cursor < 0 )) && branch_cursor=0
+    ui_selector_viewport branch_offset "$branch_cursor" "$count" 9
+    printf '\033[?7l\033[H\033[J'
     current=$(get_current_branch)
 
+    if (( ! ui_viewport_compact )); then
     printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
     printf '%bOrigin: %s   Current: %s%b\n' "$DIM" "$FLOW_ORIGIN_BRANCH" "$current" "$RESET"
     echo
     printf '%b%s%b\n\n' "$BOLD" "$title" "$RESET"
 
-    count=${#branch_names[@]}
-    (( branch_cursor >= count )) && branch_cursor=$((count - 1))
-    (( branch_cursor < 0 )) && branch_cursor=0
+    fi
 
-    for idx in "${!branch_names[@]}"; do
+    for ((idx=branch_offset; idx<ui_viewport_end; idx++)); do
         pointer='  '
         [[ "$idx" == "$branch_cursor" ]] && pointer='❯ '
         kind="${branch_kinds[$idx]}"
@@ -172,15 +176,18 @@ draw_branch_selector() {
         [[ "$kind" == 'remote' ]] && suffix='  [remote]'
 
         if [[ "$idx" == "$branch_cursor" ]]; then
-            printf '%b%s%s%s%b\n' "$BG_GRAY$WHITE" "$pointer" "${branch_names[$idx]}" "$suffix" "$RESET"
+            printf '%b%s%s%s%b%b' "$BG_GRAY$WHITE" "$pointer" "${branch_names[$idx]}" "$suffix" "$RESET" "$ui_row_end"
         else
-            printf '%s%b%s%b%s\n' "$pointer" "$CYAN" "${branch_names[$idx]}" "$RESET" "$suffix"
+            printf '%s%b%s%b%s%b' "$pointer" "$CYAN" "${branch_names[$idx]}" "$RESET" "$suffix" "$ui_row_end"
         fi
     done
 
+    if (( ! ui_viewport_compact )); then
     echo
     printf '%b────────────────────────────────────────────────────────%b\n' "$DIM" "$RESET"
     printf '%b↑↓ Navigate   ENTER Select   ESC Cancel%b\n' "$DIM" "$RESET"
+    fi
+    printf '\033[?7h'
 }
 
 select_branch() {
@@ -198,8 +205,7 @@ select_branch() {
     fi
 
     branch_cursor=0
-    selected_branch=''
-    selected_branch_kind=''
+    branch_offset=0
     start_ui
 
     while true; do

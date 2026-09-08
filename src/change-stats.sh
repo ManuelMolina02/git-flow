@@ -16,8 +16,8 @@ repeat_char() {
 }
 
 print_change_distribution() {
-    local record status path original=''
-    local status_fd status_pid read_failed=0
+    local path
+    local -a distribution_files=() distribution_statuses=() distribution_originals=()
     local bucket found total=0
     local max_label_width=4
     local bar_width=20
@@ -28,20 +28,8 @@ print_change_distribution() {
     local -a sorted_counts=()
     local i j best_index tmp_name tmp_count
 
-    exec {status_fd}< <(git status --porcelain=v1 -z --untracked-files=all) || return 1
-    status_pid=$!
-    while IFS= read -r -d '' record; do
-        [[ -z "$record" ]] && continue
-
-        status="${record:0:2}"
-        path="${record:3}"
-        original=''
-
-        # Rename/copy entries contain a second NUL-separated path.
-        # We consume it so the git-status stream remains correctly aligned.
-        if [[ "$status" == *R* || "$status" == *C* ]]; then
-            IFS= read -r -d '' original || read_failed=1
-        fi
+    read_changes distribution_files distribution_statuses distribution_originals || return 1
+    for path in "${distribution_files[@]}"; do
 
         # Only the first directory below the project root matters.
         #
@@ -72,12 +60,7 @@ print_change_distribution() {
         fi
 
         ((total++))
-    done <&"$status_fd"
-    exec {status_fd}<&-
-    if ! wait "$status_pid" || (( read_failed )) || [[ -n "$record" ]]; then
-        print_error 'Could not read change distribution.'
-        return 1
-    fi
+    done
 
     (( total == 0 )) && return 0
 

@@ -5,51 +5,63 @@
 # CLI entrypoint
 # ============================================================
 
+if [ -z "${BASH_VERSION:-}" ]; then
+    printf 'Git Up: Bash 4.3 or newer is required.\n' >&2
+    exit 1
+fi
+
+if (( BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 3) )); then
+    printf 'Git Up: Bash 4.3 or newer is required (found %s).\n' "$BASH_VERSION" >&2
+    exit 1
+fi
+
+bootstrap_error() {
+    printf 'Git Up: %s\n' "$1" >&2
+    exit 1
+}
+
+if ! command -v git >/dev/null 2>&1 || ! git --version >/dev/null 2>&1; then
+    bootstrap_error 'Git is unavailable. Install Git and ensure it is on PATH.'
+fi
+
 SCRIPT_PATH="${BASH_SOURCE[0]}"
+SCRIPT_SEEN=()
 
 while [[ -L "$SCRIPT_PATH" ]]; do
-    SCRIPT_DIR="$(
-        cd -P -- "$(dirname -- "$SCRIPT_PATH")" >/dev/null 2>&1
-        pwd
-    )"
-    SCRIPT_PATH="$(readlink -- "$SCRIPT_PATH")"
+    SCRIPT_PARENT=$(dirname -- "$SCRIPT_PATH") || bootstrap_error 'Could not resolve the entrypoint directory.'
+    SCRIPT_DIR=$(cd -P -- "$SCRIPT_PARENT" 2>/dev/null && pwd -P) || bootstrap_error 'Could not access the entrypoint directory.'
+    SCRIPT_PATH="$SCRIPT_DIR/${SCRIPT_PATH##*/}"
+    for SCRIPT_LINK in "${SCRIPT_SEEN[@]}"; do
+        [[ "$SCRIPT_LINK" != "$SCRIPT_PATH" ]] || bootstrap_error 'Entrypoint symlink cycle detected.'
+    done
+    SCRIPT_SEEN+=("$SCRIPT_PATH")
+    SCRIPT_PATH=$(readlink -- "$SCRIPT_PATH") || bootstrap_error 'Could not resolve the entrypoint symlink.'
 
     if [[ "$SCRIPT_PATH" != /* ]]; then
         SCRIPT_PATH="$SCRIPT_DIR/$SCRIPT_PATH"
     fi
 done
 
-SCRIPT_DIR="$(
-    cd -P -- "$(dirname -- "$SCRIPT_PATH")" >/dev/null 2>&1
-    pwd
-)"
+[[ -f "$SCRIPT_PATH" ]] || bootstrap_error 'The resolved entrypoint does not exist.'
+SCRIPT_PARENT=$(dirname -- "$SCRIPT_PATH") || bootstrap_error 'Could not resolve the entrypoint directory.'
+SCRIPT_DIR=$(cd -P -- "$SCRIPT_PARENT" 2>/dev/null && pwd -P) || bootstrap_error 'Could not access the entrypoint directory.'
 
-ROOT_DIR="$(
-    cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1
-    pwd
-)"
+ROOT_DIR=$(cd -P -- "$SCRIPT_DIR/.." 2>/dev/null && pwd -P) || bootstrap_error 'Could not resolve ROOT_DIR.'
+[[ -n "$ROOT_DIR" && -d "$ROOT_DIR" ]] || bootstrap_error 'Invalid ROOT_DIR.'
 
 # ============================================================
 # Configuration
 # ============================================================
 
-source "$ROOT_DIR/config/defaults.sh"
-
-# ============================================================
-# Core modules
-# ============================================================
-
-source "$ROOT_DIR/src/ui.sh"
-source "$ROOT_DIR/src/git.sh"
-source "$ROOT_DIR/src/selector.sh"
-source "$ROOT_DIR/src/change-stats.sh"
-source "$ROOT_DIR/src/branches.sh"
-source "$ROOT_DIR/src/workflow.sh"
+for MODULE in config/defaults.sh src/ui.sh src/git.sh src/selector.sh \
+    src/change-stats.sh src/branches.sh src/workflow.sh src/main.sh; do
+    [[ -f "$ROOT_DIR/$MODULE" && -r "$ROOT_DIR/$MODULE" ]] || bootstrap_error "Missing or unreadable module: $MODULE"
+    "$BASH" -n "$ROOT_DIR/$MODULE" || bootstrap_error "Invalid Bash syntax in module: $MODULE"
+    source "$ROOT_DIR/$MODULE" || bootstrap_error "Could not load module: $MODULE"
+done
 
 # ============================================================
 # Application entrypoint
 # ============================================================
-
-source "$ROOT_DIR/src/main.sh"
 
 main "$@"

@@ -4,6 +4,7 @@
 finish_flow() {
     local rc="$1" final_branch
 
+    restore_completed_cycle
     if final_branch=$(get_current_branch); then
         FLOW_FINAL_BRANCH=$final_branch
     elif (( rc == 0 )); then
@@ -49,23 +50,7 @@ finish_flow() {
 main() {
     local rc
 
-    FLOW_RESULT='pending'
-    FLOW_ORIGIN_BRANCH=''
-    FLOW_WORK_BRANCH=''
-    FLOW_BRANCH_CREATED=0
-    FLOW_SELECTED_COUNT=''
-    FLOW_COMMIT_MESSAGE=''
-    FLOW_COMMIT_HASH=''
-    FLOW_PUSH_TARGET=''
-    FLOW_FINAL_ACTION=''
-    FLOW_TARGET_BRANCH=''
-    FLOW_SYNC_DONE=0
-    FLOW_MERGE_DONE=0
-    FLOW_MERGE_PUSH_DONE=0
-    FLOW_CLEANUP=''
-    FLOW_LOCAL_BRANCH_DELETED=0
-    FLOW_REMOTE_BRANCH_DELETED=0
-    FLOW_FINAL_BRANCH=''
+    reset_flow_session
 
     validate_repository
     validate_origin
@@ -100,6 +85,7 @@ main() {
 
         case "$rc" in
             0)
+                remember_completed_cycle
                 post_push_menu
                 rc=$?
 

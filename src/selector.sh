@@ -2,20 +2,34 @@
 
 # [MODULE TARGET: src/selector.sh]
 # Change selector state
-declare -a files=()
-declare -a original_paths=()
-declare -a statuses=()
 declare -a selected=()
 declare -a dirs=()
 declare -A expanded=()
 declare -a visible_types=()
 declare -a visible_values=()
 declare -a visible_file_indexes=()
-selector_cursor=0
-selector_mode='normal'
-selector_notice=''
-selector_filter='all'
-selector_search=''
+reset_change_state() {
+    local i
+    selected=() dirs=() expanded=()
+    visible_types=() visible_values=() visible_file_indexes=()
+    selector_cursor=0
+    selector_offset=0
+    selector_mode='normal'
+    selector_notice=''
+    selector_filter='all'
+    selector_search=''
+    for i in "${!files[@]}"; do selected[$i]=0; done
+}
+reset_change_state
+
+load_changes() {
+    local rc=0
+    read_changes files statuses original_paths || rc=$?
+    reset_change_state
+    (( rc == 0 )) || return "$rc"
+    build_directories
+    return 0
+}
 
 
 # [MODULE TARGET: src/selector.sh]
@@ -472,7 +486,12 @@ draw_change_selector() {
     local total selected_count=0 visible_count
     local added=0 modified=0 deleted=0 renamed=0 copied=0 untracked=0
 
-    printf '\033[H\033[J'
+    build_visible_tree
+    count=${#visible_types[@]}
+    (( selector_cursor >= count )) && selector_cursor=$((count - 1))
+    (( selector_cursor < 0 )) && selector_cursor=0
+    ui_selector_viewport selector_offset "$selector_cursor" "$count" 16
+    printf '\033[?7l\033[H\033[J'
 
     current=$(get_current_branch)
     total=${#files[@]}
@@ -491,6 +510,7 @@ draw_change_selector() {
         esac
     done
 
+    if (( ! ui_viewport_compact )); then
     printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
     printf '%bOrigin: %s   Current: %s%b\n' "$DIM" "$session_origin_branch" "$current" "$RESET"
     echo
@@ -513,17 +533,13 @@ draw_change_selector() {
     echo
     printf '%bSelect changes:%b\n\n' "$BOLD" "$RESET"
 
-    build_visible_tree
-    count=${#visible_types[@]}
+    fi
 
     if (( count == 0 )); then
         selector_cursor=0
         printf '%bNo changes match the current filter/search.%b\n' "$YELLOW" "$RESET"
     else
-        (( selector_cursor >= count )) && selector_cursor=$((count - 1))
-        (( selector_cursor < 0 )) && selector_cursor=0
-
-        for idx in "${!visible_types[@]}"; do
+        for ((idx=selector_offset; idx<ui_viewport_end; idx++)); do
             type="${visible_types[$idx]}"
             value="${visible_values[$idx]}"
             file_index="${visible_file_indexes[$idx]}"
@@ -559,23 +575,23 @@ draw_change_selector() {
 
                 if view_is_filtered; then
                     if [[ "$idx" == "$selector_cursor" ]]; then
-                        printf '%b%s%s%s %s %b%s/%b%b (%d/%d)%b\n' \
+                        printf '%b%s%s%s %s %b%s/%b%b (%d/%d)%b%b' \
                             "$BG_GRAY$WHITE" "$pointer" "$indent" "$checkbox" "$arrow" \
-                            "$BOLD" "$name" "$RESET" "$BG_GRAY$WHITE$DIM" "$dir_visible_count" "$dir_count" "$RESET"
+                            "$BOLD" "$name" "$RESET" "$BG_GRAY$WHITE$DIM" "$dir_visible_count" "$dir_count" "$RESET" "$ui_row_end"
                     else
-                        printf '%s%s%s %s %b%b%s/%b %b(%d/%d)%b\n' \
+                        printf '%s%s%s %s %b%b%s/%b %b(%d/%d)%b%b' \
                             "$pointer" "$indent" "$checkbox" "$arrow" \
-                            "$BLUE" "$BOLD" "$name" "$RESET" "$DIM" "$dir_visible_count" "$dir_count" "$RESET"
+                            "$BLUE" "$BOLD" "$name" "$RESET" "$DIM" "$dir_visible_count" "$dir_count" "$RESET" "$ui_row_end"
                     fi
                 else
                     if [[ "$idx" == "$selector_cursor" ]]; then
-                        printf '%b%s%s%s %s %b%s/%b%b (%d)%b\n' \
+                        printf '%b%s%s%s %s %b%s/%b%b (%d)%b%b' \
                             "$BG_GRAY$WHITE" "$pointer" "$indent" "$checkbox" "$arrow" \
-                            "$BOLD" "$name" "$RESET" "$BG_GRAY$WHITE$DIM" "$dir_count" "$RESET"
+                            "$BOLD" "$name" "$RESET" "$BG_GRAY$WHITE$DIM" "$dir_count" "$RESET" "$ui_row_end"
                     else
-                        printf '%s%s%s %s %b%b%s/%b %b(%d)%b\n' \
+                        printf '%s%s%s %s %b%b%s/%b %b(%d)%b%b' \
                             "$pointer" "$indent" "$checkbox" "$arrow" \
-                            "$BLUE" "$BOLD" "$name" "$RESET" "$DIM" "$dir_count" "$RESET"
+                            "$BLUE" "$BOLD" "$name" "$RESET" "$DIM" "$dir_count" "$RESET" "$ui_row_end"
                     fi
                 fi
             else
@@ -590,18 +606,19 @@ draw_change_selector() {
                 name="${value##*/}"
 
                 if [[ "$idx" == "$selector_cursor" ]]; then
-                    printf '%b%s%s%s %b%s%b%b %s%b\n' \
+                    printf '%b%s%s%s %b%s%b%b %s%b%b' \
                         "$BG_GRAY$WHITE" "$pointer" "$indent" "$checkbox" \
-                        "$color" "$label" "$RESET" "$BG_GRAY$WHITE" "$name" "$RESET"
+                        "$color" "$label" "$RESET" "$BG_GRAY$WHITE" "$name" "$RESET" "$ui_row_end"
                 else
-                    printf '%s%s%s %b%s%b %b%s%b\n' \
+                    printf '%s%s%s %b%s%b %b%s%b%b' \
                         "$pointer" "$indent" "$checkbox" \
-                        "$color" "$label" "$RESET" "$WHITE" "$name" "$RESET"
+                        "$color" "$label" "$RESET" "$WHITE" "$name" "$RESET" "$ui_row_end"
                 fi
             fi
         done
     fi
 
+    if (( ! ui_viewport_compact )); then
     echo
     printf '%b────────────────────────────────────────────────────────%b\n' "$DIM" "$RESET"
 
@@ -628,6 +645,8 @@ draw_change_selector() {
     if [[ -n "$selector_notice" ]]; then
         printf '%b%s%b\n' "$DIM" "$selector_notice" "$RESET"
     fi
+    fi
+    printf '\033[?7h'
 }
 
 prompt_selector_search() {

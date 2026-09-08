@@ -90,28 +90,14 @@ ensure_clean_worktree() {
 
 # [MODULE TARGET: src/git.sh]
 # ---------- Read changed files ----------
-reset_change_state() {
-    files=()
-    original_paths=()
-    statuses=()
-    selected=()
-    dirs=()
-    expanded=()
-    visible_types=()
-    visible_values=()
-    visible_file_indexes=()
-    selector_cursor=0
-    selector_mode='normal'
-    selector_notice=''
-    selector_filter='all'
-    selector_search=''
-}
+declare -a files=() original_paths=() statuses=()
 
-load_changes() {
+read_changes() {
+    local -n changed_files=$1 changed_statuses=$2 changed_originals=$3
     local record status file original=''
     local status_fd status_pid read_failed=0
 
-    reset_change_state
+    changed_files=() changed_statuses=() changed_originals=()
 
     exec {status_fd}< <(git status --porcelain=v1 -z --untracked-files=all) || return 1
     status_pid=$!
@@ -127,20 +113,18 @@ load_changes() {
             IFS= read -r -d '' original || read_failed=1
         fi
 
-        statuses+=("$status")
-        files+=("$file")
-        original_paths+=("$original")
-        selected+=(0)
+        changed_statuses+=("$status")
+        changed_files+=("$file")
+        changed_originals+=("$original")
     done <&"$status_fd"
     exec {status_fd}<&-
 
     if ! wait "$status_pid" || (( read_failed )) || [[ -n "$record" ]]; then
-        reset_change_state
+        changed_files=() changed_statuses=() changed_originals=()
         print_error 'Could not read working tree changes.'
         return 1
     fi
 
-    build_directories
     return 0
 }
 

@@ -17,6 +17,7 @@ start_ui() {
 cleanup_ui() {
     if [[ "$ui_enabled" == '1' ]]; then
         printf '%b' "$SHOW_CURSOR"
+        printf '\033[?7h'
         printf '%b' "$ALT_SCREEN_OFF"
         ui_enabled=0
     fi
@@ -37,6 +38,34 @@ print_warn() {
 
 print_error() {
     printf '%b✗ %s%b\n' "$RED" "$1" "$RESET" >&2
+}
+
+# Recompute the viewport on every frame, including after terminal resizing.
+ui_selector_viewport() {
+    local -n offset=$1
+    local cursor=$2 count=$3 reserved=$4
+    local dimensions='' rows=${LINES:-24}
+    if [[ -t 0 ]]; then
+        dimensions=$(stty size 2>/dev/null) || dimensions=''
+        [[ -z "$dimensions" ]] || rows=${dimensions%% *}
+    fi
+    [[ "$rows" =~ ^[1-9][0-9]*$ ]] || rows=24
+    ui_row_end='\n'
+    (( rows != 1 )) || ui_row_end='\r'
+    ui_viewport_compact=0
+    if (( rows <= reserved + 1 )); then
+        ui_viewport_compact=1
+        reserved=1
+    fi
+    ui_viewport_size=$((rows - reserved))
+    (( ui_viewport_size > 0 )) || ui_viewport_size=1
+    (( offset <= cursor )) || offset=$cursor
+    (( cursor < offset + ui_viewport_size )) || offset=$((cursor - ui_viewport_size + 1))
+    (( offset + ui_viewport_size <= count )) || offset=$((count - ui_viewport_size))
+    (( offset >= 0 )) || offset=0
+    ui_viewport_end=$((offset + ui_viewport_size))
+    (( ui_viewport_end <= count )) || ui_viewport_end=$count
+    return 0
 }
 
 ui_render_progress() {
