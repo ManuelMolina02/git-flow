@@ -16,6 +16,13 @@ declare -A FLOW_CYCLE_DEFAULTS=(
     [FLOW_REMOTE_BRANCH_DELETED]=0 [FLOW_FINAL_BRANCH]=''
 )
 declare -A FLOW_LAST_COMPLETED=()
+FLOW_INITIAL_BRANCH=''
+FLOW_INITIAL_HEAD=''
+FLOW_INITIAL_INDEX_TREE=''
+FLOW_CREATED_BRANCH=''
+FLOW_CREATED_BRANCH_OID=''
+FLOW_ROLLBACK_DONE=0
+FLOW_ROLLBACK_LIMITATION=''
 
 reset_flow_cycle() {
     local field
@@ -28,8 +35,145 @@ reset_flow_session() {
     FLOW_RESULT='pending'
     FLOW_ORIGIN_BRANCH=''
     FLOW_LAST_COMPLETED=()
+    FLOW_INITIAL_BRANCH=''
+    FLOW_INITIAL_HEAD=''
+    FLOW_INITIAL_INDEX_TREE=''
+    FLOW_CREATED_BRANCH=''
+    FLOW_CREATED_BRANCH_OID=''
+    FLOW_ROLLBACK_DONE=0
+    FLOW_ROLLBACK_LIMITATION=''
     last_pushed_branch=''
     reset_flow_cycle
+}
+
+snapshot_flow_session() {
+    FLOW_INITIAL_BRANCH=$(get_current_branch) || return "$ERR_OPERATIONAL"
+    FLOW_INITIAL_HEAD=$(git rev-parse --verify HEAD) || return "$ERR_OPERATIONAL"
+    FLOW_INITIAL_INDEX_TREE=$(git write-tree) || return "$ERR_OPERATIONAL"
+    return "$RC_SUCCESS"
+}
+
+flow_command_cancelled() {
+    local rc="$1"
+    (( rc == 130 || rc == 143 ))
+}
+
+flow_note_rollback_limitation() {
+    local message="$1"
+    if [[ -z "$FLOW_ROLLBACK_LIMITATION" ]]; then
+        FLOW_ROLLBACK_LIMITATION="$message"
+    else
+        FLOW_ROLLBACK_LIMITATION+=$'\n'"$message"
+    fi
+}
+
+rollback_session_commits() {
+    local branch="$1" head
+
+    [[ -n "$branch" && -n "$FLOW_INITIAL_HEAD" ]] || return "$RC_SUCCESS"
+    local_branch_exists "$branch" || return "$RC_SUCCESS"
+
+    head=$(git rev-parse --verify "refs/heads/$branch^{commit}" 2>/dev/null) || return "$ERR_OPERATIONAL"
+    [[ "$head" != "$FLOW_INITIAL_HEAD" ]] || return "$RC_SUCCESS"
+
+    if ! git merge-base --is-ancestor "$FLOW_INITIAL_HEAD" "$head"; then
+        flow_note_rollback_limitation "Local commits on $branch were preserved because they no longer match the session base."
+        return "$RC_SUCCESS"
+    fi
+
+    if [[ "$(get_current_branch)" != "$branch" ]]; then
+        if ! git switch --quiet -- "$branch"; then
+            flow_note_rollback_limitation "Local commits on $branch were preserved because Git could not switch back to it safely."
+            return "$RC_SUCCESS"
+        fi
+    fi
+
+    if ! git reset --soft "$FLOW_INITIAL_HEAD"; then
+        print_error "Could not undo local session commits on $branch."
+        return "$ERR_OPERATIONAL"
+    fi
+
+    return "$RC_SUCCESS"
+}
+
+restore_flow_index() {
+    [[ -n "$FLOW_INITIAL_INDEX_TREE" ]] || return "$RC_SUCCESS"
+    if ! git read-tree "$FLOW_INITIAL_INDEX_TREE"; then
+        print_error 'Could not restore the initial index state.'
+        return "$ERR_OPERATIONAL"
+    fi
+    return "$RC_SUCCESS"
+}
+
+restore_flow_branch() {
+    [[ -n "$FLOW_INITIAL_BRANCH" ]] || return "$RC_SUCCESS"
+    if [[ "$(get_current_branch)" == "$FLOW_INITIAL_BRANCH" ]]; then
+        return "$RC_SUCCESS"
+    fi
+    if ! git switch --quiet -- "$FLOW_INITIAL_BRANCH"; then
+        print_error "Could not return to the original branch '$FLOW_INITIAL_BRANCH'."
+        return "$ERR_OPERATIONAL"
+    fi
+    return "$RC_SUCCESS"
+}
+
+delete_flow_created_branch() {
+    local head
+
+    [[ -n "$FLOW_CREATED_BRANCH" ]] || return "$RC_SUCCESS"
+    local_branch_exists "$FLOW_CREATED_BRANCH" || return "$RC_SUCCESS"
+
+    head=$(git rev-parse --verify "refs/heads/$FLOW_CREATED_BRANCH^{commit}" 2>/dev/null) || return "$ERR_OPERATIONAL"
+    if [[ -z "$FLOW_CREATED_BRANCH_OID" || "$head" != "$FLOW_CREATED_BRANCH_OID" ]]; then
+        flow_note_rollback_limitation "Local branch $FLOW_CREATED_BRANCH was preserved because its reference changed outside the controlled session state."
+        return "$RC_SUCCESS"
+    fi
+
+    if [[ "$(get_current_branch)" == "$FLOW_CREATED_BRANCH" ]]; then
+        restore_flow_branch || return $?
+    fi
+
+    if ! git branch -d -- "$FLOW_CREATED_BRANCH" >/dev/null; then
+        flow_note_rollback_limitation "Local branch $FLOW_CREATED_BRANCH was preserved because Git did not confirm it could be deleted safely."
+        return "$RC_SUCCESS"
+    fi
+
+    return "$RC_SUCCESS"
+}
+
+rollback_flow_session() {
+    local rc=0 rollback_branch
+
+    (( FLOW_ROLLBACK_DONE == 0 )) || return "$RC_SUCCESS"
+    FLOW_ROLLBACK_DONE=1
+
+    cleanup_ui
+    echo
+    print_warn 'Flow cancelled. Rolling back session changes...'
+
+    [[ -z "${FLOW_PUSH_TARGET:-}" ]] || \
+        flow_note_rollback_limitation "Remote updates already completed by this session were preserved; no remote history was rewritten."
+
+    rollback_branch="${FLOW_CREATED_BRANCH:-${FLOW_WORK_BRANCH:-$FLOW_INITIAL_BRANCH}}"
+    rollback_session_commits "$rollback_branch" || rc=$?
+    (( rc == 0 )) || return "$rc"
+
+    restore_flow_index || return $?
+    restore_flow_branch || return $?
+    delete_flow_created_branch || return $?
+
+    if [[ -n "$FLOW_ROLLBACK_LIMITATION" ]]; then
+        print_warn "$FLOW_ROLLBACK_LIMITATION"
+    fi
+
+    print_warn 'Flow cancelled.'
+    return "$RC_SUCCESS"
+}
+
+flow_cancel_signal() {
+    trap - INT TERM
+    rollback_flow_session
+    exit "$ERR_CANCELLED"
 }
 
 remember_completed_cycle() {
@@ -158,6 +302,9 @@ run_commit_cycle() {
     fi
     stage_rc=0
     git --literal-pathspecs add -A -- "${stage_paths[@]}" || stage_rc=$?
+    if flow_command_cancelled "$stage_rc"; then
+        return "$ERR_CANCELLED"
+    fi
     if ! index_after=$(git write-tree); then
         FLOW_INDEX_UPDATED=1
         print_error 'Could not verify the index after staging.'
@@ -180,7 +327,12 @@ run_commit_cycle() {
         fi
     fi
     
-    if ! git --literal-pathspecs commit -m "$message" -- "${commit_paths[@]}"; then
+    git --literal-pathspecs commit -m "$message" -- "${commit_paths[@]}"
+    rc=$?
+    if flow_command_cancelled "$rc"; then
+        return "$ERR_CANCELLED"
+    fi
+    if (( rc != 0 )); then
         print_error 'git commit failed.'
         return "$ERR_OPERATIONAL"
     fi

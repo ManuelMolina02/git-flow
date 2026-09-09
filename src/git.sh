@@ -132,7 +132,7 @@ read_changes() {
 # [MODULE TARGET: src/git.sh]
 # Low-level push/upstream operation used by workflows.
 push_current_branch() {
-    local branch upstream refspec
+    local branch upstream refspec rc
     branch=$(get_current_branch) || return "$ERR_OPERATIONAL"
     [[ -n "$branch" ]] || return "$ERR_OPERATIONAL"
     refspec="refs/heads/$branch:refs/heads/$branch"
@@ -141,11 +141,14 @@ push_current_branch() {
     echo 'Pushing...'
 
     if [[ "$upstream" == "origin/$branch" ]]; then
-        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
+        git push --no-follow-tags origin "$refspec"; rc=$?
+        (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     elif [[ -n "$upstream" ]]; then
-        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
+        git push --no-follow-tags origin "$refspec"; rc=$?
+        (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     elif remote_branch_exists "$branch"; then
-        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
+        git push --no-follow-tags origin "$refspec"; rc=$?
+        (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
         if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null 2>&1; then
             last_pushed_branch="$branch"
             FLOW_PUSH_TARGET="origin/$branch"
@@ -153,7 +156,8 @@ push_current_branch() {
             return "$ERR_OPERATIONAL"
         fi
     else
-        git push --no-follow-tags -u origin "$refspec" || return "$ERR_PUSH_FAILED"
+        git push --no-follow-tags -u origin "$refspec"; rc=$?
+        (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     fi
 
     last_pushed_branch="$branch"

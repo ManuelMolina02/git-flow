@@ -511,10 +511,11 @@ draw_change_selector() {
     done
     
     if (( ! ui_viewport_compact )); then
-        printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
-        printf '%bOrigin: %s   Current: %s%b\n' "$DIM" "$session_origin_branch" "$current" "$RESET"
+        printf '%bFLOW%b\n' "$BOLD" "$RESET"
+        printf '%b %s -> %s%b\n' "$DIM" "$session_origin_branch" "$current" "$RESET"
         echo
-        printf '%bChanges: %d   Selected: %d%b\n' "$BOLD" "$total" "$selected_count" "$RESET"
+        echo
+        print_change_distribution || return 1
         printf '  %bA %d%b  %bM %d%b  %bD %d%b  %bR %d%b  %bC %d%b  %b? %d%b\n' \
         "$GREEN" "$added" "$RESET" \
         "$YELLOW" "$modified" "$RESET" \

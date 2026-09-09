@@ -33,8 +33,6 @@ local_branch_exists() {
 # [MODULE TARGET: src/branches.sh]
 # Remote branch/reference synchronization helper.
 fetch_prune() {
-    echo
-    printf 'Updating remote references...\n'
     
     if ! git fetch --prune origin; then
         print_error 'git fetch --prune failed.'
@@ -51,11 +49,9 @@ choose_work_branch() {
     FLOW_BRANCH_CREATED=0
     
     echo
-    printf '%bGIT-UP%b\n' "$BOLD" "$RESET"
-    printf '%bCurrent branch: %s%b\n' "$DIM" "$current" "$RESET"
+    printf '%bFLOW%b\n' "$BOLD" "$RESET"
+
     
-    echo
-    print_change_distribution || return 1
     
     echo
     read -rp "Create a new branch from $current? [Y/n] " answer || return 2
@@ -96,6 +92,8 @@ choose_work_branch() {
         if git switch -c "$new_branch"; then
             FLOW_WORK_BRANCH="$new_branch"
             FLOW_BRANCH_CREATED=1
+            FLOW_CREATED_BRANCH="$new_branch"
+            FLOW_CREATED_BRANCH_OID=$(git rev-parse --verify HEAD) || FLOW_CREATED_BRANCH_OID=''
             print_ok "Created and switched to $new_branch."
             return 0
         fi

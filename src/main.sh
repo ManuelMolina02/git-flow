@@ -5,7 +5,20 @@
 # Preserve completed stages while returning the actual outcome to the caller.
 
 finish_flow() {
-    local rc="$1" final_branch
+    local rc="$1" final_branch rollback_rc=0
+
+    if (( rc == ERR_CANCELLED )); then
+        rollback_flow_session || rollback_rc=$?
+        if (( rollback_rc != RC_SUCCESS )); then
+            FLOW_RESULT='error'
+            return "$rollback_rc"
+        fi
+        if final_branch=$(get_current_branch); then
+            FLOW_FINAL_BRANCH=$final_branch
+        fi
+        FLOW_RESULT='cancelled'
+        return "$ERR_CANCELLED"
+    fi
     
     restore_completed_cycle
     if final_branch=$(get_current_branch); then
@@ -63,6 +76,8 @@ main() {
     validate_branch_state
     
     FLOW_ORIGIN_BRANCH=$(get_current_branch) || { finish_flow $ERR_OPERATIONAL; return $?; }
+    snapshot_flow_session || { finish_flow $ERR_OPERATIONAL; return $?; }
+    trap flow_cancel_signal INT TERM
     
     if has_worktree_changes; then
         : # Proceed to workflow
@@ -70,8 +85,10 @@ main() {
         rc=$?
         if (( rc == 1 )); then
             print_ok 'Working tree clean.'
+            trap - INT TERM
             finish_flow $RC_SUCCESS
         else
+            trap - INT TERM
             finish_flow $ERR_OPERATIONAL
         fi
         return $?
@@ -113,4 +130,7 @@ main() {
     done
     
     finish_flow "$rc"
+    rc=$?
+    trap - INT TERM
+    return "$rc"
 }
