@@ -19,20 +19,20 @@ validate_repository() {
 
     if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         print_error 'Not inside a Git repository.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 
     # Porcelain paths are relative to this root, regardless of the caller's cwd.
     if ! worktree_root=$(git rev-parse --show-toplevel) || ! cd -- "$worktree_root"; then
         print_error 'Could not access the worktree root.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 }
 
 validate_origin() {
     if ! git remote get-url origin >/dev/null 2>&1; then
         print_error "Remote 'origin' is not configured."
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 }
 
@@ -48,26 +48,26 @@ validate_branch_state() {
 
 validate_git_operation_state() {
     local git_dir
-    git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 1
+    git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit "$ERR_OPERATIONAL"
 
     if [[ -f "$git_dir/MERGE_HEAD" ]]; then
         print_error 'A merge is already in progress. Finish or abort it before running Git Up.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -d "$git_dir/rebase-merge" || -d "$git_dir/rebase-apply" ]]; then
         print_error 'A rebase is already in progress. Finish or abort it before running Git Up.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -f "$git_dir/CHERRY_PICK_HEAD" ]]; then
         print_error 'A cherry-pick is already in progress. Finish or abort it before running Git Up.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -f "$git_dir/REVERT_HEAD" ]]; then
         print_error 'A revert is already in progress. Finish or abort it before running Git Up.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
     fi
 }
 
@@ -83,7 +83,7 @@ ensure_clean_worktree() {
         (( rc == 1 )) || return 1
     fi
 
-    return 0
+    return "$RC_SUCCESS"
 }
 
 
@@ -99,7 +99,7 @@ read_changes() {
 
     changed_files=() changed_statuses=() changed_originals=()
 
-    exec {status_fd}< <(git status --porcelain=v1 -z --untracked-files=all) || return 1
+    exec {status_fd}< <(git status --porcelain=v1 -z --untracked-files=all) || return "$ERR_OPERATIONAL"
     status_pid=$!
 
     while IFS= read -r -d '' record; do
@@ -122,10 +122,10 @@ read_changes() {
     if ! wait "$status_pid" || (( read_failed )) || [[ -n "$record" ]]; then
         changed_files=() changed_statuses=() changed_originals=()
         print_error 'Could not read working tree changes.'
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
-    return 0
+    return "$RC_SUCCESS"
 }
 
 
@@ -133,32 +133,32 @@ read_changes() {
 # Low-level push/upstream operation used by workflows.
 push_current_branch() {
     local branch upstream refspec
-    branch=$(get_current_branch) || return 1
-    [[ -n "$branch" ]] || return 1
+    branch=$(get_current_branch) || return "$ERR_OPERATIONAL"
+    [[ -n "$branch" ]] || return "$ERR_OPERATIONAL"
     refspec="refs/heads/$branch:refs/heads/$branch"
-    upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return 1
+    upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return "$ERR_OPERATIONAL"
 
     echo 'Pushing...'
 
     if [[ "$upstream" == "origin/$branch" ]]; then
-        git push --no-follow-tags origin "$refspec" || return 4
+        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
     elif [[ -n "$upstream" ]]; then
-        git push --no-follow-tags origin "$refspec" || return 4
+        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
     elif remote_branch_exists "$branch"; then
-        git push --no-follow-tags origin "$refspec" || return 4
+        git push --no-follow-tags origin "$refspec" || return "$ERR_PUSH_FAILED"
         if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null 2>&1; then
             last_pushed_branch="$branch"
             FLOW_PUSH_TARGET="origin/$branch"
             print_error 'Push completed, but upstream configuration failed.'
-            return 1
+            return "$ERR_OPERATIONAL"
         fi
     else
-        git push --no-follow-tags -u origin "$refspec" || return 4
+        git push --no-follow-tags -u origin "$refspec" || return "$ERR_PUSH_FAILED"
     fi
 
     last_pushed_branch="$branch"
     FLOW_PUSH_TARGET="origin/$branch"
-    return 0
+    return "$RC_SUCCESS"
 }
 
 # Delete only the local source snapshot included in the published integration.
@@ -169,23 +169,23 @@ delete_integrated_local_branch() {
     if [[ -z "$expected_oid" || -z "$integrated_oid" ]] ||
        ! git merge-base --is-ancestor "$expected_oid" "$integrated_oid"; then
         print_warn "Local branch $source was preserved: its commits could not be verified in the published integration."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     if ! worktrees=$(git worktree list --porcelain); then
         print_warn "Local branch $source was preserved: could not verify worktrees."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
     while IFS= read -r record; do
         if [[ "$record" == "branch $source_ref" ]]; then
             print_warn "Local branch $source was preserved: it is checked out in a worktree."
-            return 1
+            return "$ERR_OPERATIONAL"
         fi
     done <<< "$worktrees"
 
-    original_hook=$(git rev-parse --path-format=absolute --git-path hooks/reference-transaction) || return 1
-    target_ref=$(git symbolic-ref --quiet HEAD) || return 1
-    guard_dir=$(mktemp -d "${TMPDIR:-/tmp}/git-up-ref-guard.XXXXXX") || return 1
+    original_hook=$(git rev-parse --path-format=absolute --git-path hooks/reference-transaction) || return "$ERR_OPERATIONAL"
+    target_ref=$(git symbolic-ref --quiet HEAD) || return "$ERR_OPERATIONAL"
+    guard_dir=$(mktemp -d "${TMPDIR:-/tmp}/git-up-ref-guard.XXXXXX") || return "$ERR_OPERATIONAL"
 
     # Keep branch -d's native worktree protection, and verify the expected OID
     # again in its prepared transaction, while Git holds the reference lock.
@@ -233,12 +233,12 @@ GIT_UP_REF_GUARD
             branch -d -- "$source" >/dev/null
     ); then
         print_error "Could not safely delete local branch '$source'. Its reference may have changed."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     FLOW_LOCAL_BRANCH_DELETED=1
     print_ok "Local branch $source deleted."
-    return 0
+    return "$RC_SUCCESS"
 }
 
 # Delete only the remote source snapshot included in the published integration.
@@ -248,32 +248,32 @@ delete_integrated_remote_branch() {
 
     if ! remote_record=$(git ls-remote --refs origin "$remote_ref"); then
         print_warn "Remote branch origin/$source was preserved: could not verify its current state."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     if [[ -z "$remote_record" ]]; then
         print_warn "Remote branch origin/$source does not exist."
-        return 0
+        return "$RC_SUCCESS"
     fi
 
     current_oid="${remote_record%%$'\t'*}"
     if [[ -z "$expected_oid" || "$current_oid" != "$expected_oid" ]]; then
         print_warn "Remote branch origin/$source was preserved: its reference changed since integration started."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     if [[ -z "$integrated_oid" ]] || ! git merge-base --is-ancestor "$expected_oid" "$integrated_oid"; then
         print_warn "Remote branch origin/$source was preserved: its commits could not be verified in the published integration."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     # The explicit lease also rejects changes after ls-remote, even if a fetch runs.
     if ! git push --no-follow-tags --force-with-lease="$remote_ref:$expected_oid" origin ":$remote_ref"; then
         print_error "Could not safely delete remote branch 'origin/$source'. It may have changed or the deletion was rejected."
-        return 1
+        return "$ERR_OPERATIONAL"
     fi
 
     FLOW_REMOTE_BRANCH_DELETED=1
     print_ok "Remote branch origin/$source deleted."
-    return 0
+    return "$RC_SUCCESS"
 }

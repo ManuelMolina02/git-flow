@@ -7,11 +7,11 @@ repeat_char() {
     local count="$2"
     local output=''
     local i
-
+    
     for ((i = 0; i < count; i++)); do
         output+="$char"
     done
-
+    
     printf '%s' "$output"
 }
 
@@ -27,10 +27,10 @@ print_change_distribution() {
     local -a sorted_names=()
     local -a sorted_counts=()
     local i j best_index tmp_name tmp_count
-
+    
     read_changes distribution_files distribution_statuses distribution_originals || return 1
     for path in "${distribution_files[@]}"; do
-
+        
         # Only the first directory below the project root matters.
         #
         # app/page.tsx                   -> app
@@ -42,105 +42,105 @@ print_change_distribution() {
         else
             bucket='root'
         fi
-
+        
         found=-1
-
+        
         for i in "${!bucket_names[@]}"; do
             if [[ "${bucket_names[$i]}" == "$bucket" ]]; then
                 found=$i
                 break
             fi
         done
-
+        
         if (( found >= 0 )); then
             bucket_counts[$found]=$((bucket_counts[$found] + 1))
         else
             bucket_names+=("$bucket")
             bucket_counts+=(1)
         fi
-
+        
         ((total++))
     done
-
+    
     (( total == 0 )) && return 0
-
+    
     # Work on copies so collection and presentation remain independent.
     sorted_names=("${bucket_names[@]}")
     sorted_counts=("${bucket_counts[@]}")
-
+    
     # Highest concentration first.
     # Equal counts are sorted alphabetically.
     for ((i = 0; i < ${#sorted_names[@]}; i++)); do
         best_index=$i
-
+        
         for ((j = i + 1; j < ${#sorted_names[@]}; j++)); do
             if (( sorted_counts[j] > sorted_counts[best_index] )); then
                 best_index=$j
-
+                
             elif (( sorted_counts[j] == sorted_counts[best_index] )) &&
-                 [[ "${sorted_names[$j]}" < "${sorted_names[$best_index]}" ]]; then
+            [[ "${sorted_names[$j]}" < "${sorted_names[$best_index]}" ]]; then
                 best_index=$j
             fi
         done
-
+        
         if (( best_index != i )); then
             tmp_name="${sorted_names[$i]}"
             sorted_names[$i]="${sorted_names[$best_index]}"
             sorted_names[$best_index]="$tmp_name"
-
+            
             tmp_count="${sorted_counts[$i]}"
             sorted_counts[$i]="${sorted_counts[$best_index]}"
             sorted_counts[$best_index]="$tmp_count"
         fi
     done
-
+    
     # Dynamic alignment based on the longest root directory name.
     for bucket in "${sorted_names[@]}"; do
         if (( ${#bucket} > max_label_width )); then
             max_label_width=${#bucket}
         fi
     done
-
+    
     printf '%bChange distribution%b\n\n' \
-        "$BOLD" \
-        "$RESET"
-
-for i in "${!sorted_names[@]}"; do
-    bucket="${sorted_names[$i]}"
-    count="${sorted_counts[$i]}"
-
-    # Rounded percentage.
-    percent=$(( (count * 100 + total / 2) / total ))
-
-    # Same proportion mapped to a 20-character bar.
-    filled=$(( (count * bar_width + total / 2) / total ))
-
-    (( filled > bar_width )) &&
+    "$BOLD" \
+    "$RESET"
+    
+    for i in "${!sorted_names[@]}"; do
+        bucket="${sorted_names[$i]}"
+        count="${sorted_counts[$i]}"
+        
+        # Rounded percentage.
+        percent=$(( (count * 100 + total / 2) / total ))
+        
+        # Same proportion mapped to a 20-character bar.
+        filled=$(( (count * bar_width + total / 2) / total ))
+        
+        (( filled > bar_width )) &&
         filled=$bar_width
-
-    empty=$((bar_width - filled))
-
-    printf '  %-*s  %b' \
+        
+        empty=$((bar_width - filled))
+        
+        printf '  %-*s  %b' \
         "$max_label_width" \
         "$bucket" \
         "$CYAN"
-
-    repeat_char '█' "$filled"
-
-    printf '%b' "$RESET"
-    printf '%b' "$DIM"
-
-    repeat_char '░' "$empty"
-
-    printf '%b  %3d%%  %2d file(s)\n' \
+        
+        repeat_char '█' "$filled"
+        
+        printf '%b' "$RESET"
+        printf '%b' "$DIM"
+        
+        repeat_char '░' "$empty"
+        
+        printf '%b  %3d%%  %2d file(s)\n' \
         "$RESET" \
         "$percent" \
         "$count"
-done
+    done
     echo
-
+    
     printf '  %bTotal%b  %d changed file(s)\n' \
-        "$DIM" \
-        "$RESET" \
-        "$total"
+    "$DIM" \
+    "$RESET" \
+    "$total"
 }
