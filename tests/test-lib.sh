@@ -113,6 +113,11 @@ action() {
     printf '%s:%s' "$delay" "$(hex_text "$payload")"
 }
 
+expect_output() {
+    local timeout=$1 pattern=$2
+    printf 'expect:%s:%s' "$timeout" "$(hex_text "$pattern")"
+}
+
 assert_contains() {
     local file=$1 pattern=$2
     grep -Fq -- "$pattern" "$file"

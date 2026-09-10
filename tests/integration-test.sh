@@ -82,7 +82,7 @@ if [[ "$(git -C "$repo" branch --show-current)" == main ]]; then record_pass 'br
 repo=$(new_fixture choose-local)
 git -C "$repo" branch other
 printf x >"$repo/x.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'choose local\n'),$(action 0.3 $'y\n'),$(action 0.8 $'b\n'),$(action 0.4 $'\033[B\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'choose local\n'),$(action 0.3 $'y\n'),$(action 0.8 $'b\n'),$(expect_output 10 'Choose a branch:'),$(action 0.4 $'\033[B\n')"
 run_pty "$repo" choose-local "$actions" 30
 if [[ "$(git -C "$repo" branch --show-current)" == other ]]; then record_pass 'branch: seleção de outra branch local'; else record_fail HIGH 'branch: seleção de outra branch local' 'seletor não trocou para other' "$(git -C "$repo" branch --show-current)" 'other' "$repo" "$pty_output"; fi
 
@@ -92,7 +92,7 @@ bare="$RUN_ROOT/choose-remote-origin.git"
 git --git-dir="$bare" branch remote-only main
 git -C "$repo" fetch -q origin
 printf x >"$repo/x.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'choose remote\n'),$(action 0.3 $'y\n'),$(action 0.8 $'b\n'),$(action 0.4 $'\033[B\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'choose remote\n'),$(action 0.3 $'y\n'),$(action 0.8 $'b\n'),$(expect_output 10 'Choose a branch:'),$(action 0.4 $'\033[B\n')"
 run_pty "$repo" choose-remote "$actions" 30
 if [[ "$(git -C "$repo" branch --show-current)" == remote-only ]] && [[ "$(git -C "$repo" rev-parse --abbrev-ref '@{u}')" == origin/remote-only ]]; then record_pass 'branch: branch somente remota com tracking'; else record_fail HIGH 'branch: branch somente remota com tracking' 'tracking branch não foi criada' "branch=$(git -C "$repo" branch --show-current) upstream=$(git -C "$repo" rev-parse --abbrev-ref '@{u}' 2>/dev/null || true)" 'remote-only tracking origin/remote-only' "$repo" "$pty_output"; fi
 
@@ -100,7 +100,7 @@ if [[ "$(git -C "$repo" branch --show-current)" == remote-only ]] && [[ "$(git -
 repo=$(make_feature_pair merge-keep)
 git -C "$repo" switch -q feature
 printf 'trigger\n' >"$repo/trigger.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'merge trigger\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'n\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'merge trigger\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(expect_output 10 'Integrate feature into:'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'n\n')"
 run_pty "$repo" merge-keep "$actions" 40
 if git -C "$repo" merge-base --is-ancestor feature main && [[ "$(git --git-dir="$RUN_ROOT/merge-keep-origin.git" rev-parse main)" == "$(git -C "$repo" rev-parse main)" ]]; then record_pass 'integração: merge bem-sucedido e push da branch destino'; else record_fail CRITICAL 'integração: merge bem-sucedido e push da branch destino' 'destino não contém feature ou remoto diverge' "$(git -C "$repo" log --oneline --all -5)" 'feature ancestral de main e remoto sincronizado' "$repo" "$pty_output"; fi
 if git -C "$repo" show-ref --verify --quiet refs/heads/feature && git --git-dir="$RUN_ROOT/merge-keep-origin.git" show-ref --verify --quiet refs/heads/feature; then record_pass 'integração: manutenção da branch'; else record_fail HIGH 'integração: manutenção da branch' 'opção N removeu branch' 'branch ausente local ou remota' 'feature mantida em ambos' "$repo" "$pty_output"; fi
@@ -115,7 +115,7 @@ printf 'remote advance\n' >"$peer/remote.txt"; git -C "$peer" add remote.txt; gi
 remote_advance=$(git -C "$peer" rev-parse HEAD)
 git -C "$repo" switch -q feature
 printf trigger >"$repo/trigger.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'pull then merge\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'n\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'pull then merge\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(expect_output 10 'Integrate feature into:'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'n\n')"
 run_pty "$repo" merge-pull "$actions" 40
 if git -C "$repo" merge-base --is-ancestor "$remote_advance" main && assert_contains "$pty_output" 'Synchronizing main with origin/main'; then record_pass 'integração: atualização do destino com pull --ff-only'; else record_fail CRITICAL 'integração: atualização do destino com pull --ff-only' 'avanço remoto não chegou ao destino' "$(git -C "$repo" log --oneline --all -6)" 'remote advance ancestral de main' "$repo" "$pty_output"; fi
 
@@ -128,7 +128,7 @@ git -C "$repo" switch -q main
 printf 'main\n' >"$repo/conflict.txt"; git -C "$repo" commit -qam main-conflict; git -C "$repo" push -q
 git -C "$repo" switch -q feature
 printf trigger >"$repo/trigger.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'conflict trigger\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(action 0.4 $'\n'),$(action 0.3 $'y\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'conflict trigger\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(expect_output 10 'Integrate feature into:'),$(action 0.4 $'\n'),$(action 0.3 $'y\n')"
 run_pty "$repo" merge-conflict "$actions" 35
 if [[ -f "$repo/.git/MERGE_HEAD" ]] && [[ -n "$(git -C "$repo" diff --name-only --diff-filter=U)" ]]; then record_pass 'integração: conflito interrompe automação sem cleanup'; else record_fail CRITICAL 'integração: conflito interrompe automação sem cleanup' 'estado de conflito não foi preservado' "$(git -C "$repo" status --short)" 'MERGE_HEAD e arquivo unmerged presentes' "$repo" "$pty_output"; fi
 if git -C "$repo" show-ref --verify --quiet refs/heads/feature && git --git-dir="$RUN_ROOT/merge-conflict-origin.git" show-ref --verify --quiet refs/heads/feature; then record_pass 'integração: conflito preserva branches local e remota'; else record_fail CRITICAL 'integração: conflito preserva branches local e remota' 'cleanup ocorreu após conflito' 'feature ausente' 'feature preservada local e remotamente' "$repo" "$pty_output"; fi
@@ -138,7 +138,7 @@ cleanup_case() {
     local repo actions local_exists=0 remote_exists=0
     repo=$(new_fixture "$label")
     printf trigger >"$repo/trigger.txt"
-    actions="$(action 0.3 $'y\n'),$(action 0.3 $'feature\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 "$label"$'\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 "$choice"$'\n')"
+    actions="$(action 0.3 $'y\n'),$(action 0.3 $'feature\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 "$label"$'\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(expect_output 10 'Integrate feature into:'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 "$choice"$'\n')"
     run_pty "$repo" "$label" "$actions" 40
     git -C "$repo" show-ref --verify --quiet refs/heads/feature && local_exists=1
     git --git-dir="$RUN_ROOT/$label-origin.git" show-ref --verify --quiet refs/heads/feature && remote_exists=1
@@ -153,7 +153,7 @@ cleanup_case cleanup-remote r 1 0 'integração: cleanup remoto'
 repo=$(make_feature_pair protect-initial)
 git -C "$repo" switch -q feature
 printf trigger >"$repo/trigger.txt"
-actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'protect initial\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 'su'),$(action 0.3 $'\n'),$(action 0.3 $'protect initial\n'),$(action 0.3 $'y\n'),$(action 0.8 $'m\n'),$(expect_output 10 'Integrate feature into:'),$(action 0.4 $'\n'),$(action 0.3 $'y\n'),$(action 1.0 $'\n')"
 run_pty "$repo" protect-initial "$actions" 40
 if git -C "$repo" show-ref --verify --quiet refs/heads/feature && git --git-dir="$RUN_ROOT/protect-initial-origin.git" show-ref --verify --quiet refs/heads/feature; then record_pass 'segurança: proteção contra exclusão acidental da branch inicial'; else record_fail CRITICAL 'segurança: proteção contra exclusão acidental da branch inicial' 'Enter excluiu branch inicial' 'feature ausente local/remota' 'feature preservada' "$repo" "$pty_output"; fi
 

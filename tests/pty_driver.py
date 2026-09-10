@@ -14,17 +14,36 @@ import re
 import socket
 import sys
 import time
+from dataclasses import dataclass
 
 from winpty import PtyProcess
 
 
-def parse_actions(value: str) -> list[tuple[float, bytes]]:
-    actions: list[tuple[float, bytes]] = []
+@dataclass
+class Action:
+    kind: str
+    timeout_or_delay: float
+    payload: bytes
+
+
+ANSI_PATTERN = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))")
+
+
+def strip_terminal_sequences(value: str) -> str:
+    return ANSI_PATTERN.sub("", value).replace("\r", "")
+
+
+def parse_actions(value: str) -> list[Action]:
+    actions: list[Action] = []
     if not value:
         return actions
     for item in value.split(","):
-        delay_text, hex_text = item.split(":", 1)
-        actions.append((float(delay_text), bytes.fromhex(hex_text)))
+        if item.startswith("expect:"):
+            _, timeout_text, hex_text = item.split(":", 2)
+            actions.append(Action("expect", float(timeout_text), bytes.fromhex(hex_text)))
+        else:
+            delay_text, hex_text = item.split(":", 1)
+            actions.append(Action("write", float(delay_text), bytes.fromhex(hex_text)))
     return actions
 
 
@@ -46,6 +65,7 @@ def main() -> int:
     )
     process.fileobj.settimeout(0.05)
     chunks: list[str] = []
+    failure_message = ""
 
     def drain_until_quiet(maximum: float = 5.0, quiet: float = 0.15) -> None:
         deadline = time.monotonic() + maximum
@@ -64,13 +84,37 @@ def main() -> int:
             chunks.append(data)
             last_data = time.monotonic()
 
-    for delay, payload in parse_actions(args.actions):
+    def expect_output(expected: bytes, timeout: float) -> bool:
+        expected_text = expected.decode("utf-8", errors="replace")
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            transcript = strip_terminal_sequences("".join(chunks))
+            if expected_text in transcript:
+                if os.environ.get("PTY_DEBUG"):
+                    print(f"PTY_EXPECT: {expected_text!r} matched", file=sys.stderr)
+                return True
+            drain_until_quiet(maximum=0.25, quiet=0.05)
+            time.sleep(0.02)
+        return expected_text in strip_terminal_sequences("".join(chunks))
+
+    for action in parse_actions(args.actions):
+        if action.kind == "expect":
+            if not expect_output(action.payload, action.timeout_or_delay):
+                expected_text = action.payload.decode("utf-8", errors="replace")
+                failure_message = (
+                    f"\n\nPTY_EXPECT_TIMEOUT after {action.timeout_or_delay:.1f}s: "
+                    f"{expected_text!r} did not appear.\n"
+                )
+                print(failure_message.strip(), file=sys.stderr)
+                break
+            continue
+
         drain_until_quiet()
-        time.sleep(delay)
+        time.sleep(action.timeout_or_delay)
         try:
-            written = process.write(payload.decode("latin-1"))
+            written = process.write(action.payload.decode("latin-1"))
             if os.environ.get("PTY_DEBUG"):
-                print(f"PTY_WRITE: {payload.hex()} -> {written}", file=sys.stderr)
+                print(f"PTY_WRITE: {action.payload.hex()} -> {written}", file=sys.stderr)
         except Exception as exc:
             print(f"PTY_WRITE_ERROR: {exc}", file=sys.stderr)
             break
@@ -84,14 +128,16 @@ def main() -> int:
         process.terminate(force=True)
     drain_until_quiet(maximum=0.5, quiet=0.05)
 
-    transcript = "".join(chunks)
-    transcript = re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))", "", transcript)
-    transcript = transcript.replace("\r", "")
+    transcript = strip_terminal_sequences("".join(chunks))
+    if failure_message:
+        transcript += failure_message
     with open(args.output, "w", encoding="utf-8", errors="replace") as handle:
         handle.write(transcript)
 
     if forced_close and os.environ.get("PTY_DEBUG"):
         print("PTY_FORCED_CLOSE", file=sys.stderr)
+    if failure_message:
+        return 124
     return process.exitstatus if isinstance(process.exitstatus, int) else 0
 
 
