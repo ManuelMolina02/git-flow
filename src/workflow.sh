@@ -69,30 +69,30 @@ flow_note_rollback_limitation() {
 
 rollback_session_commits() {
     local branch="$1" head
-
+    
     [[ -n "$branch" && -n "$FLOW_INITIAL_HEAD" ]] || return "$RC_SUCCESS"
     local_branch_exists "$branch" || return "$RC_SUCCESS"
-
+    
     head=$(git rev-parse --verify "refs/heads/$branch^{commit}" 2>/dev/null) || return "$ERR_OPERATIONAL"
     [[ "$head" != "$FLOW_INITIAL_HEAD" ]] || return "$RC_SUCCESS"
-
+    
     if ! git merge-base --is-ancestor "$FLOW_INITIAL_HEAD" "$head"; then
         flow_note_rollback_limitation "Local commits on $branch were preserved because they no longer match the session base."
         return "$RC_SUCCESS"
     fi
-
+    
     if [[ "$(get_current_branch)" != "$branch" ]]; then
         if ! git switch --quiet -- "$branch"; then
             flow_note_rollback_limitation "Local commits on $branch were preserved because Git could not switch back to it safely."
             return "$RC_SUCCESS"
         fi
     fi
-
+    
     if ! git reset --soft "$FLOW_INITIAL_HEAD"; then
         print_error "Could not undo local session commits on $branch."
         return "$ERR_OPERATIONAL"
     fi
-
+    
     return "$RC_SUCCESS"
 }
 
@@ -119,53 +119,53 @@ restore_flow_branch() {
 
 delete_flow_created_branch() {
     local head
-
+    
     [[ -n "$FLOW_CREATED_BRANCH" ]] || return "$RC_SUCCESS"
     local_branch_exists "$FLOW_CREATED_BRANCH" || return "$RC_SUCCESS"
-
+    
     head=$(git rev-parse --verify "refs/heads/$FLOW_CREATED_BRANCH^{commit}" 2>/dev/null) || return "$ERR_OPERATIONAL"
     if [[ -z "$FLOW_CREATED_BRANCH_OID" || "$head" != "$FLOW_CREATED_BRANCH_OID" ]]; then
         flow_note_rollback_limitation "Local branch $FLOW_CREATED_BRANCH was preserved because its reference changed outside the controlled session state."
         return "$RC_SUCCESS"
     fi
-
+    
     if [[ "$(get_current_branch)" == "$FLOW_CREATED_BRANCH" ]]; then
         restore_flow_branch || return $?
     fi
-
+    
     if ! git branch -d -- "$FLOW_CREATED_BRANCH" >/dev/null; then
         flow_note_rollback_limitation "Local branch $FLOW_CREATED_BRANCH was preserved because Git did not confirm it could be deleted safely."
         return "$RC_SUCCESS"
     fi
-
+    
     return "$RC_SUCCESS"
 }
 
 rollback_flow_session() {
     local rc=0 rollback_branch
-
+    
     (( FLOW_ROLLBACK_DONE == 0 )) || return "$RC_SUCCESS"
     FLOW_ROLLBACK_DONE=1
-
+    
     cleanup_ui
     echo
     print_warn 'Flow cancelled. Rolling back session changes...'
-
+    
     [[ -z "${FLOW_PUSH_TARGET:-}" ]] || \
-        flow_note_rollback_limitation "Remote updates already completed by this session were preserved; no remote history was rewritten."
-
+    flow_note_rollback_limitation "Remote updates already completed by this session were preserved; no remote history was rewritten."
+    
     rollback_branch="${FLOW_CREATED_BRANCH:-${FLOW_WORK_BRANCH:-$FLOW_INITIAL_BRANCH}}"
     rollback_session_commits "$rollback_branch" || rc=$?
     (( rc == 0 )) || return "$rc"
-
+    
     restore_flow_index || return $?
     restore_flow_branch || return $?
     delete_flow_created_branch || return $?
-
+    
     if [[ -n "$FLOW_ROLLBACK_LIMITATION" ]]; then
         print_warn "$FLOW_ROLLBACK_LIMITATION"
     fi
-
+    
     print_warn 'Flow cancelled.'
     return "$RC_SUCCESS"
 }
@@ -268,8 +268,7 @@ run_commit_cycle() {
     printf '%b%d file(s) selected:%b\n\n' "$BOLD" "${#chosen[@]}" "$RESET"
     for file in "${chosen[@]}"; do printf '  • %s\n' "$file"; done
     
-    echo
-    print_selected_status_summary
+    
     echo
     ui_render_progress
     read -rp 'Commit message: ' message || return "$ERR_CANCELLED"
@@ -282,9 +281,7 @@ run_commit_cycle() {
     FLOW_COMMIT_MESSAGE="$message"
     branch=$(get_current_branch) || return "$ERR_OPERATIONAL"
     
-    echo
-    printf '%bBranch:%b %s\n' "$BOLD" "$RESET" "$branch"
-    printf '%bCommit:%b %s\n' "$BOLD" "$RESET" "$message"
+    
     echo
     ui_render_progress
     read -rp 'Commit and push? [Y/n] ' confirm || return "$ERR_CANCELLED"
@@ -540,7 +537,8 @@ integrate_current_branch() {
     fi
     FLOW_MERGE_PUSH_DONE=1
     
-    cleanup_merged_branch "$source" "$remote_source_oid" "$integrated_oid" "$local_source_oid"
+    "$source" "$remote_source_oid" "$integrated_oid" "$local_source_oid"
+    cleanup_merged_branch
     return $?
 }
 
