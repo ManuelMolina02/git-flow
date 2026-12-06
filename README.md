@@ -19,6 +19,9 @@
   <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli">
     <img src="https://img.shields.io/npm/dm/@manuel.molinaa/git-flow-cli?style=flat-square&color=06b6d4" alt="npm downloads" />
   </a>
+  <a href="https://manuelmolina02.github.io/git-flow/">
+    <img src="https://img.shields.io/badge/docs-Interactive%20Site-10b981?style=flat-square" alt="Interactive Documentation" />
+  </a>
   <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-10b981?style=flat-square" alt="Node >= 18" />
   <img src="https://img.shields.io/badge/TUI-Pure%20Bash%20%2B%20ANSI-0f172a?style=flat-square" alt="Pure Bash TUI" />
   <img src="https://img.shields.io/badge/Engine-TypeScript%20AST-3178c6?style=flat-square" alt="TypeScript AST" />
@@ -30,18 +33,22 @@
 <br />
 
 <p>
-  <a href="#-quick-start"><strong>Quick Start</strong></a>
-  &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#-overview"><strong>Overview</strong></a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="#-quick-start"><strong>Quick Start</strong></a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#-interactive-git-tui"><strong>Interactive TUI</strong></a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#-ast-context--audit-engine"><strong>Context &amp; Audit Engine</strong></a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="#-development--architecture"><strong>Development</strong></a>
+  <a href="#-development--architecture"><strong>Config &amp; Architecture</strong></a>
 </p>
 
 </div>
+
+> [!NOTE]
+> **🌐 Interactive Documentation:** Explore the full interactive docs — including a **4-step live TUI simulator**, searchable keyboard shortcuts, and annotated configuration — on **[GitHub Pages](https://manuelmolina02.github.io/git-flow/)** (or locally via [`docs/index.html`](./docs/index.html)).
+> Deep links: [Overview](https://manuelmolina02.github.io/git-flow/#overview) · [Quick Start](https://manuelmolina02.github.io/git-flow/#quick-start) · [Interactive TUI](https://manuelmolina02.github.io/git-flow/#tui) · [Context &amp; Audit Engine](https://manuelmolina02.github.io/git-flow/#engine) · [Config &amp; Architecture](https://manuelmolina02.github.io/git-flow/#config)
 
 ---
 
@@ -359,6 +366,9 @@ git-flow/
 │   ├── utils/                               # Report writers & file persistence
 │   ├── dist/                                # Compiled CommonJS output shipped to NPM
 │   └── tsconfig.json
+├── docs/                                    # Interactive HTML/CSS/JS documentation site (GitHub Pages)
+│   ├── index.html                           # Zero-build documentation app with TUI simulator
+│   └── assets/                              # Pure CSS3 theme & Vanilla JS interactions
 ├── tests/                                   # Smoke, integration, transaction & ConPTY suites
 ├── package.json
 ├── CHANGELOG.md
@@ -375,6 +385,12 @@ git-flow/
 Released under the <a href="./LICENSE"><strong>MIT License</strong></a>.
 
 <p>
+  <a href="https://manuelmolina02.github.io/git-flow/">Interactive Docs</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli">NPM</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="https://github.com/ManuelMolina02/git-flow">GitHub</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#top">↑ Back to top</a>
 </p>
 
