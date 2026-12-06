@@ -33,8 +33,11 @@ pnpm-debug.log*
 *.swp
 *~
 
-# Local packed releases
+# Local packed releases & generated artifacts
 *.tgz
+docs/reports/
+.gitflow-cache.json
+.npmrc
 
 # OS files
 .DS_Store

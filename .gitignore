@@ -32,6 +32,10 @@ Thumbs.db
 .vscode/
 .idea/
 
-engine/dist/*
-bin
+# Build & generated artifacts
+engine/dist/
+docs/reports/
+.gitflow-cache.json
+
+# Local npm auth config
 .npmrc

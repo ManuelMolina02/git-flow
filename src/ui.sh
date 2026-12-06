@@ -19,8 +19,6 @@ UI_TERM_COLS=80
 UI_WIDTH=76
 UI_TERM_SIZE_INITIALIZED=0
 
-UI_VERSION=''
-UI_VERSION_LOADED=0
 UI_RULE=''
 UI_RULE_WIDTH=0
 UI_KEYCAP_W=0
@@ -307,28 +305,29 @@ ui_status_color_into() {
 # [MODULE TARGET: src/ui.sh]
 # ---------- Header: wordmark + repo/branch pill ----------
 ui_load_version() {
-    (( UI_VERSION_LOADED )) && return 0
-    UI_VERSION_LOADED=1
+    [[ -n "${GITFLOW_VERSION:-}" ]] && return 0
     local line file="${PACKAGE_ROOT:-${ROOT_DIR:-.}}/package.json"
-    [[ -r "$file" ]] || return 0
-    while IFS= read -r line || [[ -n "$line" ]]; do
-        if [[ "$line" =~ \"version\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
-            UI_VERSION="${BASH_REMATCH[1]}"
-            break
-        fi
-    done < "$file"
+    if [[ -r "$file" ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            if [[ "$line" =~ \"version\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+                GITFLOW_VERSION="${BASH_REMATCH[1]}"
+                break
+            fi
+        done < "$file"
+    fi
+    : "${GITFLOW_VERSION:=0.0.0}"
 }
 
 ui_build_wordmark() {
     local left left_w right='' right_w=0 gap w=0 repo branch warn_line=''
 
-    ui_load_version
+    [[ -n "${GITFLOW_VERSION:-}" ]] || ui_load_version
 
     left="${C_ACCENT}${BOLD}${ICON_BRAND}${RESET} ${BOLD}${C_TEXT}GIT${C_ACCENT}FLOW${RESET}"
     left_w=9
-    if [[ -n "$UI_VERSION" ]]; then
-        left+="  ${C_CHROME}v${UI_VERSION}${RESET}"
-        left_w=$((left_w + 3 + ${#UI_VERSION}))
+    if [[ -n "$GITFLOW_VERSION" ]]; then
+        left+="  ${C_CHROME}v${GITFLOW_VERSION}${RESET}"
+        left_w=$((left_w + 3 + ${#GITFLOW_VERSION}))
     fi
 
     repo=${PWD##*/}

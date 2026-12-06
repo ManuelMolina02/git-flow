@@ -10,6 +10,20 @@
 
 # UI & Session State
 PACKAGE_ROOT="${PACKAGE_ROOT:-$ROOT_DIR}"
+
+# Resolve package version once at startup from package.json (single source of truth)
+GITFLOW_VERSION=''
+if [[ -r "$PACKAGE_ROOT/package.json" ]]; then
+    while IFS= read -r _gf_line || [[ -n "$_gf_line" ]]; do
+        if [[ "$_gf_line" =~ \"version\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+            GITFLOW_VERSION="${BASH_REMATCH[1]}"
+            break
+        fi
+    done < "$PACKAGE_ROOT/package.json"
+    unset _gf_line
+fi
+: "${GITFLOW_VERSION:=0.0.0}"
+
 ui_enabled=0
 last_pushed_branch=''
 selector_mode='normal'
