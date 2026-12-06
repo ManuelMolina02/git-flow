@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Git Flow will be documented in this file.
+All notable changes to GitFlow will be documented in this file.
 
 ## 2.3.0
 

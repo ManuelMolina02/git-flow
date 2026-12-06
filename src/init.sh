@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-# NEXUS - GIT-UP INITIALIZATION ENGINE
+# GITFLOW INITIALIZATION ENGINE
 # Centralized loading order and global state declaration.
 # ==============================================================================
 
@@ -9,10 +9,13 @@
 # Declarando todos os arrays e estados globais aqui para evitar redundância nos módulos.
 
 # UI & Session State
+PACKAGE_ROOT="${PACKAGE_ROOT:-$ROOT_DIR}"
 ui_enabled=0
 last_pushed_branch=''
 selector_mode='normal'
 selector_notice=''
+FLOW_GUARD_BROKEN=0
+FLOW_GUARD_MODULES=0
 
 # Change Selector State
 declare -a files=()
@@ -81,15 +84,15 @@ for MODULE in "${MODULES[@]}"; do
     if [[ -f "$MODULE_PATH" && -r "$MODULE_PATH" ]]; then
         # Valida a sintaxe básica antes de carregar para evitar crash do script
         if ! "$BASH" -n "$MODULE_PATH"; then
-            printf '\033[31mError: Syntax error in module %s\033[0m\n' "$MODULE" >&2
+            printf '\033[31mGitFlow Error: Syntax error in module %s\033[0m\n' "$MODULE" >&2
             exit 1
         fi
         if ! source "$MODULE_PATH"; then
-            printf '\033[31mError: Could not load module: %s\033[0m\n' "$MODULE" >&2
+            printf '\033[31mGitFlow Error: Could not load module: %s\033[0m\n' "$MODULE" >&2
             exit 1
         fi
     else
-        printf '\033[31mError: Missing or unreadable module: %s\033[0m\n' "$MODULE" >&2
+        printf '\033[31mGitFlow Error: Missing or unreadable module: %s\033[0m\n' "$MODULE" >&2
         exit 1
     fi
 done

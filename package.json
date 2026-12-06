@@ -1,24 +1,35 @@
 {
-    "name": "git-flow-cli",
-    "version": "2.3.0",
-    "description": "Interactive Git workflow manager for branch, commit, push and integration workflows.",
+    "name": "@manuel.molinaa/git-flow-cli",
+    "version": "2.3.5",
+    "description": "GitFlow — Interactive Git workflow manager for branch, commit, push and integration workflows.",
     "license": "MIT",
+    "type": "commonjs",
     "bin": {
-        "flow": "./bin/git-up"
+        "gitflow": "./bin/git-up"
     },
     "files": [
         "bin",
         "config",
         "src",
+        "engine/dist",
         "README.md",
         "LICENSE",
         "CHANGELOG.md"
     ],
     "scripts": {
+        "clean": "node -e \"require('fs').rmSync('engine/dist', { recursive: true, force: true })\"",
+        "build": "npm run clean && tsc -p engine/tsconfig.json",
+        "prepublishOnly": "npm run build",
         "check": "bash -n bin/git-up && bash -n config/defaults.sh && bash -n src/*.sh",
         "test": "bash tests/smoke-test.sh",
         "test:integration": "bash tests/integration-test.sh",
         "test:all": "npm run test && npm run test:integration"
+    },
+    "dependencies": {
+        "typescript": "~5.9.3"
+    },
+    "devDependencies": {
+        "@types/node": "^26.1.1"
     },
     "keywords": [
         "git",
@@ -33,6 +44,6 @@
         "git-workflow"
     ],
     "engines": {
-        "node": ">=18"
+        "node": ">=18.0.0"
     }
 }

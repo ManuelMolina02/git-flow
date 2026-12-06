@@ -1,26 +1,46 @@
 # [MODULE TARGET: src/change-stats.sh]
-# Read-only change distribution summary for the initial branch workflow screen.
+# Read-only change distribution summary and precomputed cache for the selector.
+
+CHANGE_DISTRIBUTION_CACHE=''
+CHANGE_DISTRIBUTION_LINE_COUNT=0
+CHANGE_DISTRIBUTION_WIDTH=0
+CHANGE_STATUS_SUMMARY_LINE=''
 
 # ---------- Change distribution ----------
-repeat_char() {
-    local char="$1"
-    local count="$2"
-    local output=''
+repeat_char_into() {
+    local -n out_var=$1
+    local char="$2"
+    local count="$3"
     local i
-
+    out_var=''
     for ((i = 0; i < count; i++)); do
-        output+="$char"
+        out_var+="$char"
     done
+}
 
+repeat_char() {
+    local output=''
+    repeat_char_into output "$1" "$2"
     printf '%s' "$output"
 }
 
-print_change_distribution() {
-    local path label color segment_width remainder_key
-    local -a distribution_files=() distribution_statuses=() distribution_originals=()
+# Format one status count token, preserving exact "<LABEL> <COUNT>" plain text.
+format_status_count_into() {
+    local -n __fsc_out=$1
+    local __fsc_label=$2 __fsc_count=$3 __fsc_color=$4
+    if (( __fsc_count > 0 )); then
+        __fsc_out="${__fsc_color}${BOLD}${__fsc_label}${RESET} ${C_TEXT}${__fsc_count}${RESET}"
+    else
+        __fsc_out="${C_FAINT}${__fsc_label} ${__fsc_count}${RESET}"
+    fi
+}
+
+# Precompute the framed change distribution card and status summary once
+# from the already-loaded files[] and statuses[] arrays (zero subshells, zero git calls).
+build_change_distribution_cache() {
+    local path status label color segment_width remainder_key
     local bucket found total=0
-    local max_label_width=4
-    local bar_width=20
+    local max_label_width=6 bar_width=24 box_w inner
     local count percent filled empty used_segments
     local -a bucket_names=()
     local -a bucket_counts=()
@@ -41,19 +61,42 @@ print_change_distribution() {
     local -a segment_labels=('A' 'M' 'D' 'R' 'C' '?')
     local -a segment_counts=()
     local -a segment_widths=()
-    local i j best_index tmp_name tmp_count
+    local total_a=0 total_m=0 total_d=0 total_r=0 total_c=0 total_u=0
+    local i j best_index tmp_name tmp_count seg_str empty_str
+    local buf='' line='' row_content='' row_w=0 line_count=0
+    local disp_bucket='' disp_w=0 padded_bucket='' pct_str='' cnt_str='' unit=''
+    local title_styled='' right_plain='' right_styled=''
+    local tok_a='' tok_m='' tok_d='' tok_r='' tok_c='' tok_u=''
 
-    read_changes distribution_files distribution_statuses distribution_originals || return 1
-    for i in "${!distribution_files[@]}"; do
-        path="${distribution_files[$i]}"
-        label=$(status_label "${distribution_statuses[$i]}")
+    CHANGE_DISTRIBUTION_CACHE=''
+    CHANGE_DISTRIBUTION_LINE_COUNT=0
+    CHANGE_DISTRIBUTION_WIDTH=$UI_WIDTH
+    CHANGE_STATUS_SUMMARY_LINE=''
 
-        # Only the first directory below the project root matters.
-        #
-        # app/page.tsx                   -> app
-        # components/ui/button.tsx      -> components
-        # lib/utils/date.ts             -> lib
-        # package.json                  -> root
+    for i in "${!files[@]}"; do
+        path="${files[$i]}"
+        status="${statuses[$i]}"
+
+        if [[ "$status" == '??' ]]; then
+            label='?'
+            ((total_u++))
+        elif [[ "$status" == *R* ]]; then
+            label='R'
+            ((total_r++))
+        elif [[ "$status" == *C* ]]; then
+            label='C'
+            ((total_c++))
+        elif [[ "$status" == *D* ]]; then
+            label='D'
+            ((total_d++))
+        elif [[ "$status" == *A* ]]; then
+            label='A'
+            ((total_a++))
+        else
+            label='M'
+            ((total_m++))
+        fi
+
         if [[ "$path" == */* ]]; then
             bucket="${path%%/*}"
         else
@@ -61,10 +104,9 @@ print_change_distribution() {
         fi
 
         found=-1
-
-        for i in "${!bucket_names[@]}"; do
-            if [[ "${bucket_names[$i]}" == "$bucket" ]]; then
-                found=$i
+        for j in "${!bucket_names[@]}"; do
+            if [[ "${bucket_names[$j]}" == "$bucket" ]]; then
+                found=$j
                 break
             fi
         done
@@ -95,9 +137,16 @@ print_change_distribution() {
         ((total++))
     done
 
+    format_status_count_into tok_a 'A' "$total_a" "$C_ADDED"
+    format_status_count_into tok_m 'M' "$total_m" "$C_MODIFIED"
+    format_status_count_into tok_d 'D' "$total_d" "$C_DELETED"
+    format_status_count_into tok_r 'R' "$total_r" "$C_RENAMED"
+    format_status_count_into tok_c 'C' "$total_c" "$C_COPIED"
+    format_status_count_into tok_u '?' "$total_u" "$C_UNTRACKED"
+    CHANGE_STATUS_SUMMARY_LINE="${UI_GUTTER}${C_MUTED}Changes:${RESET}  ${tok_a}  ${tok_m}  ${tok_d}  ${tok_r}  ${tok_c}  ${tok_u}"
+
     (( total == 0 )) && return 0
 
-    # Work on copies so collection and presentation remain independent.
     sorted_names=("${bucket_names[@]}")
     sorted_counts=("${bucket_counts[@]}")
     sorted_added=("${bucket_added[@]}")
@@ -107,17 +156,13 @@ print_change_distribution() {
     sorted_copied=("${bucket_copied[@]}")
     sorted_untracked=("${bucket_untracked[@]}")
 
-    # Highest concentration first.
-    # Equal counts are sorted alphabetically.
     for ((i = 0; i < ${#sorted_names[@]}; i++)); do
         best_index=$i
-
         for ((j = i + 1; j < ${#sorted_names[@]}; j++)); do
             if (( sorted_counts[j] > sorted_counts[best_index] )); then
                 best_index=$j
-
             elif (( sorted_counts[j] == sorted_counts[best_index] )) &&
-            [[ "${sorted_names[$j]}" < "${sorted_names[$best_index]}" ]]; then
+                [[ "${sorted_names[$j]}" < "${sorted_names[$best_index]}" ]]; then
                 best_index=$j
             fi
         done
@@ -157,31 +202,44 @@ print_change_distribution() {
         fi
     done
 
-    # Dynamic alignment based on the longest root directory name.
     for bucket in "${sorted_names[@]}"; do
-        if (( ${#bucket} > max_label_width )); then
-            max_label_width=${#bucket}
-        fi
+        ui_strwidth_into disp_w "$bucket"
+        (( disp_w > max_label_width )) && max_label_width=$disp_w
     done
+    (( max_label_width <= 18 )) || max_label_width=18
 
-    printf '%bChange distribution%b\n\n' \
-    "$BOLD" \
-    "$RESET"
+    box_w=$UI_WIDTH
+    inner=$((box_w - 4))
+    # Row layout inside box: " " + label + "  " + bar + "  " + "100%"(4) + "  " + " 12 files"(9) + " "
+    bar_width=$((inner - max_label_width - 21))
+    (( bar_width <= 46 )) || bar_width=46
+    if (( bar_width < 8 )); then
+        bar_width=8
+        max_label_width=$((inner - bar_width - 21))
+        (( max_label_width >= 4 )) || max_label_width=4
+    fi
+
+    if (( total == 1 )); then
+        right_plain='1 file'
+    else
+        right_plain="${total} files"
+    fi
+    title_styled="${BOLD}${C_TEXT}Change distribution${RESET}"
+    right_styled="${C_MUTED}${right_plain}${RESET}"
+
+    ui_box_top_into line "$box_w" "$title_styled" 19 "$right_styled" "${#right_plain}"
+    buf+="${line}${CLEAR_EOL}"$'\n'
+    line_count=1
 
     for i in "${!sorted_names[@]}"; do
         bucket="${sorted_names[$i]}"
         count="${sorted_counts[$i]}"
 
-        # Rounded percentage.
         percent=$(( (count * 100 + total / 2) / total ))
-
-        # Same proportion mapped to a 20-character bar.
         filled=$(( (count * bar_width + total / 2) / total ))
-
-        (( filled > bar_width )) &&
-        filled=$bar_width
-
+        (( filled > bar_width )) && filled=$bar_width
         empty=$((bar_width - filled))
+
         segment_counts=(
             "${sorted_added[$i]}"
             "${sorted_modified[$i]}"
@@ -220,28 +278,47 @@ print_change_distribution() {
             segment_widths[$remainder_key]=$((segment_widths[remainder_key] + (filled - used_segments)))
         fi
 
-        printf '  %-*s  %b' \
-        "$max_label_width" \
-        "$bucket" \
-        "$RESET"
+        ui_truncate_into disp_bucket "$bucket" "$max_label_width"
+        ui_strwidth_into disp_w "$disp_bucket"
+        ui_pad_into padded_bucket "${C_TEXT}${disp_bucket}${RESET}" "$disp_w" "$max_label_width"
 
+        row_content=" ${padded_bucket}  "
         for j in "${!segment_widths[@]}"; do
             (( segment_widths[j] > 0 )) || continue
             label="${segment_labels[$j]}"
-            color=$(status_color "$label")
-            printf '%b' "$color"
-            repeat_char '█' "${segment_widths[$j]}"
+            ui_status_color_into color "$label"
+            repeat_char_into seg_str "$ICON_BAR_FULL" "${segment_widths[$j]}"
+            row_content+="${color}${seg_str}"
         done
 
-        printf '%b' "$RESET"
-        printf '%b' "$DIM"
+        repeat_char_into empty_str "$ICON_BAR_EMPTY" "$empty"
+        if (( count == 1 )); then
+            unit='file '
+        else
+            unit='files'
+        fi
+        printf -v pct_str '%3d%%' "$percent"
+        printf -v cnt_str '%3d %s' "$count" "$unit"
+        row_content+="${C_FAINT}${empty_str}${RESET}  ${C_SUBTLE}${pct_str}${RESET}  ${C_MUTED}${cnt_str}${RESET} "
+        row_w=$((1 + max_label_width + 2 + bar_width + 2 + 4 + 2 + 9 + 1))
 
-        repeat_char '░' "$empty"
-
-        printf '%b  %3d%%  %2d file(s)\n' \
-        "$RESET" \
-        "$percent" \
-        "$count"
+        ui_box_row_into line "$box_w" "$row_content" "$row_w"
+        buf+="${line}${CLEAR_EOL}"$'\n'
+        ((line_count++))
     done
-    echo
+
+    ui_box_bottom_into line "$box_w"
+    buf+="${line}${CLEAR_EOL}"$'\n'
+    ((line_count++))
+
+    CHANGE_DISTRIBUTION_CACHE="$buf"
+    CHANGE_DISTRIBUTION_LINE_COUNT=$line_count
+    return 0
+}
+
+print_change_distribution() {
+    if [[ -z "$CHANGE_DISTRIBUTION_CACHE" ]]; then
+        build_change_distribution_cache || return 1
+    fi
+    printf '%s' "$CHANGE_DISTRIBUTION_CACHE"
 }

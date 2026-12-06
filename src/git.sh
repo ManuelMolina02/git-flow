@@ -51,22 +51,22 @@ validate_git_operation_state() {
     git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit "$ERR_OPERATIONAL"
 
     if [[ -f "$git_dir/MERGE_HEAD" ]]; then
-        print_error 'A merge is already in progress. Finish or abort it before running Git Up.'
+        print_error 'A merge is already in progress. Finish or abort it before running GitFlow.'
         exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -d "$git_dir/rebase-merge" || -d "$git_dir/rebase-apply" ]]; then
-        print_error 'A rebase is already in progress. Finish or abort it before running Git Up.'
+        print_error 'A rebase is already in progress. Finish or abort it before running GitFlow.'
         exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -f "$git_dir/CHERRY_PICK_HEAD" ]]; then
-        print_error 'A cherry-pick is already in progress. Finish or abort it before running Git Up.'
+        print_error 'A cherry-pick is already in progress. Finish or abort it before running GitFlow.'
         exit "$ERR_OPERATIONAL"
     fi
 
     if [[ -f "$git_dir/REVERT_HEAD" ]]; then
-        print_error 'A revert is already in progress. Finish or abort it before running Git Up.'
+        print_error 'A revert is already in progress. Finish or abort it before running GitFlow.'
         exit "$ERR_OPERATIONAL"
     fi
 }
@@ -138,16 +138,14 @@ push_current_branch() {
     refspec="refs/heads/$branch:refs/heads/$branch"
     upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return "$ERR_OPERATIONAL"
 
-    echo 'Pushing...'
-
     if [[ "$upstream" == "origin/$branch" ]]; then
-        git push --no-follow-tags origin "$refspec"; rc=$?
+        run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     elif [[ -n "$upstream" ]]; then
-        git push --no-follow-tags origin "$refspec"; rc=$?
+        run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     elif remote_branch_exists "$branch"; then
-        git push --no-follow-tags origin "$refspec"; rc=$?
+        run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
         if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null 2>&1; then
             last_pushed_branch="$branch"
@@ -156,7 +154,7 @@ push_current_branch() {
             return "$ERR_OPERATIONAL"
         fi
     else
-        git push --no-follow-tags -u origin "$refspec"; rc=$?
+        run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags -u origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     fi
 
@@ -272,12 +270,11 @@ delete_integrated_remote_branch() {
     fi
 
     # The explicit lease also rejects changes after ls-remote, even if a fetch runs.
-    if ! git push --no-follow-tags --force-with-lease="$remote_ref:$expected_oid" origin ":$remote_ref"; then
+    if ! run_git_step "Deleting remote branch origin/$source..." "Remote branch origin/$source deleted." git push --no-follow-tags --force-with-lease="$remote_ref:$expected_oid" origin ":$remote_ref"; then
         print_error "Could not safely delete remote branch 'origin/$source'. It may have changed or the deletion was rejected."
         return "$ERR_OPERATIONAL"
     fi
 
     FLOW_REMOTE_BRANCH_DELETED=1
-    print_ok "Remote branch origin/$source deleted."
     return "$RC_SUCCESS"
 }

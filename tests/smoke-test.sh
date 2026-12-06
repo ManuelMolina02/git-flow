@@ -188,12 +188,12 @@ run_pty "$repo" select-status "$actions"
 if assert_contains "$pty_output" 'M 2' && assert_contains "$pty_output" '2 file(s) selected:'; then record_pass 'change selector: seleção por status'; else record_fail HIGH 'change selector: seleção por status' 'S+M não selecionou o grupo esperado' 'resumo M divergente' 'M 2 e dois arquivos selecionados' "$repo" "$pty_output"; fi
 
 repo=$(make_change_fixture directory-select)
-actions="$(action 0.4 $'n\n'),$(action 0.3 $' x\n'),$(action 0.3 $'\n'),$(action 0.3 $'\n')"
+actions="$(action 0.4 $'n\n'),$(action 0.3 ' '),$(action 0.3 $'\n'),$(action 0.3 $'\n')"
 run_pty "$repo" select-directory "$actions"
 if assert_contains "$pty_output" '2 file(s) selected:'; then record_pass 'change selector: seleção por diretório'; else record_fail HIGH 'change selector: seleção por diretório' 'pasta não selecionou seus arquivos' 'resumo divergente' 'dois arquivos da pasta selecionados' "$repo" "$pty_output"; fi
 
 repo=$(make_change_fixture filtered-directory)
-actions="$(action 0.4 $'n\n'),$(action 0.4 'fm'),$(action 0.3 $' x\n'),$(action 0.3 'fx'),$(action 0.3 $'\n'),$(action 0.3 $'\n')"
+actions="$(action 0.4 $'n\n'),$(action 0.4 'fm'),$(action 0.4 ' '),$(action 0.4 'fx'),$(expect_output 5 'Status filter cleared.'),$(action 0.2 $'\n'),$(expect_output 5 'Commit message:'),$(action 0.2 $'\n')"
 run_pty "$repo" filtered-directory "$actions"
 if assert_contains "$pty_output" '1 file(s) selected:' && ! grep -Fq 'space [x] #?.txt' <(sed -n '/file(s) selected:/,$p' "$pty_output"); then
     record_pass 'segurança: seleção em pasta filtrada afeta somente visíveis'
@@ -239,14 +239,14 @@ preview_case 'unstaged-delete' 1 'Unstaged changes'
 preview_case 'staged + unstaged' 2 'Staged changes' 'Unstaged changes'
 preview_case 'untracked' 3 'Untracked file'
 
-actions="$(action 0.4 $'n\n'),$(action 0.3 'sm'),$(action 0.3 '?'),$(action 0.4 $'\n'),$(action 0.3 'v'),$(action 0.5 $'\033'),$(action 0.3 $'\n'),$(action 0.3 $'\n')"
+actions="$(action 0.4 $'n\n'),$(action 0.3 'sm'),$(action 0.3 '?'),$(action 0.4 'h'),$(action 0.3 'v'),$(action 0.5 $'\033'),$(action 0.3 $'\n'),$(action 0.3 $'\n')"
 run_pty "$repo" help-preview-state-enter "$actions"
-if assert_contains "$pty_output" 'GIT-UP HELP' && assert_contains "$pty_output" '1 file(s) selected:'; then record_pass 'help: menu e retorno por Enter'; else record_fail MEDIUM 'help: menu e retorno por Enter' 'help/retorno não preservou estado' 'menu ou resumo ausente' 'menu exibido e seleção preservada' "$repo" "$pty_output"; fi
+if assert_contains "$pty_output" 'GitFlow Help' && assert_contains "$pty_output" '1 file(s) selected:'; then record_pass 'help: menu e retorno por Enter'; else record_fail MEDIUM 'help: menu e retorno por Enter' 'help/retorno não preservou estado' 'menu ou resumo ausente' 'menu exibido e seleção preservada' "$repo" "$pty_output"; fi
 if assert_contains "$pty_output" 'DIFF PREVIEW' && assert_contains "$pty_output" 'Selected: 1' && assert_contains "$pty_output" 'Showing all changes'; then record_pass 'preview/help: read-only e retorno preserva seleção/filtro/cursor'; else record_fail CRITICAL 'preview/help: read-only e retorno preserva seleção/filtro/cursor' 'estado da TUI mudou após tela read-only' 'estado esperado não reapareceu' 'seleção, filtro e cursor preservados' "$repo" "$pty_output"; fi
 
-actions="$(action 0.4 $'n\n'),$(action 0.4 '?'),$(action 0.4 $'\033'),$(action 0.3 $'\033')"
+actions="$(action 0.4 $'n\n'),$(action 0.4 '?'),$(action 0.4 'h'),$(action 0.3 $'\033')"
 run_pty "$repo" help-escape "$actions"
-if [[ "$(grep -c 'GIT-UP' "$pty_output")" -ge 3 ]]; then record_pass 'help: retorno por ESC'; else record_fail MEDIUM 'help: retorno por ESC' 'ESC não retornou corretamente' 'seletor não foi redesenhado' 'retorno ao selector após o help' "$repo" "$pty_output"; fi
+if assert_contains "$pty_output" 'GitFlow Help' && [[ "$(grep -c 'Select changes:' "$pty_output")" -ge 3 ]]; then record_pass 'help: retorno por ESC'; else record_fail MEDIUM 'help: retorno por ESC' 'ESC não retornou corretamente' 'seletor não foi redesenhado' 'retorno ao selector após o help' "$repo" "$pty_output"; fi
 
 # 5. Commit behavior
 repo=$(new_fixture commit-selected)

@@ -31,3 +31,7 @@ Thumbs.db
 # Editors / IDEs
 .vscode/
 .idea/
+
+engine/dist/*
+bin
+.npmrc

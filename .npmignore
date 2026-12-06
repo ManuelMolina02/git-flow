@@ -1,5 +1,12 @@
 # Development and test files
 tests/
+engine/*
+!engine/dist/
+!engine/dist/**
+engine/**/*.ts
+!engine/dist/**/*.d.ts
+engine/tsconfig.json
+engine/README.md
 
 # Repository metadata
 .git/

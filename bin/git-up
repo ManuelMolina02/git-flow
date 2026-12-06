@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# GIT-UP
+# GITFLOW
 # CLI entrypoint
 # ============================================================
 
 bootstrap_error() {
-    printf 'Git Up: %s\n' "$1" >&2
+    printf 'GitFlow: %s\n' "$1" >&2
     exit 1
 }
 
@@ -34,6 +34,16 @@ SCRIPT_DIR=$(cd -P -- "$SCRIPT_PARENT" 2>/dev/null && pwd -P) || bootstrap_error
 
 ROOT_DIR=$(cd -P -- "$SCRIPT_DIR/.." 2>/dev/null && pwd -P) || bootstrap_error 'Could not resolve ROOT_DIR.'
 [[ -n "$ROOT_DIR" && -d "$ROOT_DIR" ]] || bootstrap_error 'Invalid ROOT_DIR.'
+PACKAGE_ROOT="$ROOT_DIR"
+
+case "${1:-}" in
+    context|audit|recover|init)
+        subcommand="$1"
+        shift
+        node "$PACKAGE_ROOT/engine/dist/root/${subcommand}.js" --root "$(pwd -P)" "$@"
+        exit $?
+        ;;
+esac
 
 [[ -f "$ROOT_DIR/src/init.sh" && -r "$ROOT_DIR/src/init.sh" ]] || bootstrap_error 'Missing or unreadable bootstrap: src/init.sh'
 source "$ROOT_DIR/src/init.sh" || bootstrap_error 'Could not initialize the application.'

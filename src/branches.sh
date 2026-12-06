@@ -1,4 +1,3 @@
-
 # [MODULE TARGET: src/branches.sh]
 # Branch selector state
 declare -a branch_names=()
@@ -9,9 +8,10 @@ branch_offset=0
 selected_branch=''
 selected_branch_kind=''
 selected_branch_ref=''
-
-
-
+branch_term_rows=24
+branch_term_resized=0
+branch_list_start_row=1
+branch_rendered_once=0
 
 # [MODULE TARGET: src/branches.sh]
 # Basic branch lookup helpers.
@@ -29,12 +29,10 @@ local_branch_exists() {
     git show-ref --verify --quiet "refs/heads/$branch"
 }
 
-
 # [MODULE TARGET: src/branches.sh]
 # Remote branch/reference synchronization helper.
 fetch_prune() {
-
-    if ! git fetch --prune origin; then
+    if ! run_git_step 'Fetching remote branches...' '' git fetch --prune origin; then
         print_error 'git fetch --prune failed.'
         return 1
     fi
@@ -48,11 +46,9 @@ choose_work_branch() {
     FLOW_WORK_BRANCH="$current"
     FLOW_BRANCH_CREATED=0
 
-    echo
-    ui_render_wordmark
-
-    echo
-    read -rp "Create a new branch from $current? [Y/n] " answer || return 2
+    UI_STEP='branch'
+    ui_render_step_header
+    ui_prompt answer "Create a new branch from ${current}?" '[Y/n]' || return 2
     answer="${answer:-Y}"
 
     if [[ ! "$answer" =~ ^[Yy]$ ]]; then
@@ -64,8 +60,8 @@ choose_work_branch() {
     fi
 
     while true; do
-        echo
-        read -rp 'New branch name: ' new_branch || return 2
+        printf '\n'
+        ui_prompt new_branch 'New branch name:' || return 2
 
         if [[ -z "$new_branch" ]]; then
             print_error 'Branch name cannot be empty.'
@@ -87,12 +83,11 @@ choose_work_branch() {
             continue
         fi
 
-        if git switch -c "$new_branch"; then
+        if run_git_step "Creating branch $new_branch..." "Created and switched to $new_branch." git switch -c "$new_branch"; then
             FLOW_WORK_BRANCH="$new_branch"
             FLOW_BRANCH_CREATED=1
             FLOW_CREATED_BRANCH="$new_branch"
             FLOW_CREATED_BRANCH_OID=$(git rev-parse --verify HEAD) || FLOW_CREATED_BRANCH_OID=''
-            print_ok "Created and switched to $new_branch."
             return 0
         fi
 
@@ -151,70 +146,143 @@ build_branch_list() {
     done
 }
 
-draw_branch_selector() {
+branch_refresh_term_size() {
+    ui_refresh_term_size "${1:-}"
+    branch_term_rows=$UI_TERM_ROWS
+    branch_term_resized=0
+}
+
+format_branch_row_into() {
+    local -n out_row=$1
+    local idx="$2"
+    local name="${branch_names[$idx]}"
+    local badge=''
+
+    if [[ "${branch_kinds[$idx]}" == 'remote' ]]; then
+        badge="  ${C_INFO}[remote]${RESET}"
+    fi
+
+    if [[ "$idx" == "$branch_cursor" ]]; then
+        if [[ "${branch_kinds[$idx]}" == 'remote' ]]; then
+            out_row="${UI_GUTTER}${C_ACCENT}${BOLD}${ICON_POINTER}${RESET} ${BG_ROW_ACTIVE} ${C_ACCENT}${ICON_STEP_ACTIVE}${RESET}${BG_ROW_ACTIVE} ${BOLD}${C_TEXT}${name}${RESET}${BG_ROW_ACTIVE}  ${C_INFO}[remote] ${RESET}${CLEAR_EOL}"
+        else
+            out_row="${UI_GUTTER}${C_ACCENT}${BOLD}${ICON_POINTER}${RESET} ${BG_ROW_ACTIVE} ${C_ACCENT}${ICON_STEP_ACTIVE}${RESET}${BG_ROW_ACTIVE} ${BOLD}${C_TEXT}${name} ${RESET}${CLEAR_EOL}"
+        fi
+    else
+        out_row="${UI_GUTTER}   ${C_CHROME}${ICON_STEP_TODO}${RESET} ${C_ACCENT_SOFT}${name}${RESET}${badge}${CLEAR_EOL}"
+    fi
+}
+
+draw_branch_selector_full() {
     local title="$1"
-    local current count idx pointer kind suffix
+    local count idx frame_buf='' row_str='' cur_row=1 rule='' hint_lines=0 scroll_hint=''
+
+    if (( branch_term_resized )); then
+        branch_refresh_term_size force
+        ui_build_wordmark
+        ui_build_progress
+    fi
 
     count=${#branch_names[@]}
     (( branch_cursor >= count )) && branch_cursor=$((count - 1))
     (( branch_cursor < 0 )) && branch_cursor=0
-    ui_selector_viewport branch_offset "$branch_cursor" "$count" 9
-    printf '\033[?7l\033[H\033[J'
-    current=$(get_current_branch)
+    ui_selector_viewport branch_offset "$branch_cursor" "$count" 12 "$branch_term_rows"
+
+    frame_buf="${SYNC_START}${LINE_WRAP_OFF}${CURSOR_HOME}"
+    cur_row=1
 
     if (( ! ui_viewport_compact )); then
-        ui_render_wordmark
-        echo
-        ui_render_progress
-        echo
-        printf '%b%s%b\n\n' "$BOLD" "$title" "$RESET"
+        frame_buf+="$UI_WORDMARK_BUF"
+        cur_row=$((cur_row + UI_WORDMARK_LINES))
 
+        if [[ -n "$UI_PROGRESS_BUF" ]]; then
+            frame_buf+="$UI_PROGRESS_BUF"
+            cur_row=$((cur_row + UI_PROGRESS_LINES))
+        fi
+
+        if (( count > ui_viewport_size )); then
+            scroll_hint="  ${C_MUTED}($((branch_offset + 1))–${ui_viewport_end} of ${count})${RESET}"
+        fi
+        frame_buf+="${UI_GUTTER}${BOLD}${C_TEXT}${title}${RESET}${scroll_hint}${CLEAR_EOL}"$'\n'
+        ((cur_row++))
+        frame_buf+="${CLEAR_EOL}"$'\n'
+        ((cur_row++))
     fi
 
-    for ((idx=branch_offset; idx<ui_viewport_end; idx++)); do
-        pointer='  '
-        [[ "$idx" == "$branch_cursor" ]] && pointer='❯ '
-        kind="${branch_kinds[$idx]}"
-        suffix=''
-        [[ "$kind" == 'remote' ]] && suffix='  [remote]'
+    branch_list_start_row=$cur_row
 
-        if [[ "$idx" == "$branch_cursor" ]]; then
-            printf '%b%s%s%s%b%b' "$BG_GRAY$WHITE" "$pointer" "${branch_names[$idx]}" "$suffix" "$RESET" "$ui_row_end"
-        else
-            printf '%s%b%s%b%s%b' "$pointer" "$CYAN" "${branch_names[$idx]}" "$RESET" "$suffix" "$ui_row_end"
-        fi
+    for ((idx = branch_offset; idx < ui_viewport_end; idx++)); do
+        format_branch_row_into row_str "$idx"
+        frame_buf+="${row_str}${ui_row_end}"
     done
 
     if (( ! ui_viewport_compact )); then
-        echo
-        printf '%b────────────────────────────────────────────────────────%b\n' "$DIM" "$RESET"
-        printf '%b↑↓ Move   ENTER Confirm   ESC Cancel%b\n' "$DIM" "$RESET"
+        frame_buf+="${CLEAR_EOL}"$'\n'
+        ui_rule_into rule
+        frame_buf+="${rule}${CLEAR_EOL}"$'\n'
+        hint_lines=0
+        ui_hint_bar_into frame_buf hint_lines '↑↓|Move' 'Enter|Confirm' 'Esc|Cancel'
     fi
-    printf '\033[?7h'
+
+    frame_buf+="${CLEAR_EOS}${LINE_WRAP_ON}${SYNC_END}"
+    printf '%s' "$frame_buf"
+    branch_rendered_once=1
+}
+
+draw_branch_selector_move() {
+    local old_idx="$1" new_idx="$2"
+    local old_row=$((branch_list_start_row + old_idx - branch_offset))
+    local new_row=$((branch_list_start_row + new_idx - branch_offset))
+    local old_str='' new_str='' frame_buf=''
+
+    format_branch_row_into old_str "$old_idx"
+    format_branch_row_into new_str "$new_idx"
+
+    frame_buf="${SYNC_START}${LINE_WRAP_OFF}"
+    frame_buf+=$'\033'"[${old_row};1H${old_str}"
+    frame_buf+=$'\033'"[${new_row};1H${new_str}"
+    frame_buf+="${LINE_WRAP_ON}${SYNC_END}"
+    printf '%s' "$frame_buf"
+}
+
+draw_branch_selector() {
+    draw_branch_selector_full "$1"
 }
 
 select_branch() {
     local title="$1"
     local exclude_branch="${2:-}"
-    local key k1 k2
+    local key k1 k2 prev_cursor prev_offset count need_full_redraw=1
 
     selected_branch=''
     selected_branch_kind=''
     selected_branch_ref=''
     build_branch_list "$exclude_branch" || return 1
 
-    if (( ${#branch_names[@]} == 0 )); then
+    count=${#branch_names[@]}
+    if (( count == 0 )); then
         print_warn 'No available branches found.'
         return 1
     fi
 
     branch_cursor=0
     branch_offset=0
+    branch_rendered_once=0
+    branch_refresh_term_size
+    ui_build_wordmark
+    ui_build_progress
+
+    trap 'branch_term_resized=1' WINCH
     start_ui
 
     while true; do
-        draw_branch_selector "$title"
+        if (( need_full_redraw || branch_term_resized || ! branch_rendered_once )); then
+            draw_branch_selector_full "$title"
+            need_full_redraw=0
+        fi
+
         if ! IFS= read -rsn1 key; then
+            trap - WINCH
             cleanup_ui
             return 2
         fi
@@ -223,6 +291,7 @@ select_branch() {
             selected_branch="${branch_names[$branch_cursor]}"
             selected_branch_kind="${branch_kinds[$branch_cursor]}"
             selected_branch_ref="${branch_refs[$branch_cursor]}"
+            trap - WINCH
             cleanup_ui
             return 0
         fi
@@ -233,6 +302,7 @@ select_branch() {
             read -rsn1 -t 0.2 k1 || true
 
             if [[ -z "$k1" ]]; then
+                trap - WINCH
                 cleanup_ui
                 return 2
             fi
@@ -240,16 +310,26 @@ select_branch() {
             if [[ "$k1" == '[' ]]; then
                 read -rsn1 -t 0.2 k2 || true
 
+                prev_cursor=$branch_cursor
+                prev_offset=$branch_offset
+
                 case "$k2" in
                     A)
-                        ((branch_cursor--))
-                        ((branch_cursor < 0)) && branch_cursor=0
+                        ((branch_cursor > 0)) && ((branch_cursor--))
                     ;;
                     B)
-                        ((branch_cursor++))
-                        ((branch_cursor >= ${#branch_names[@]})) && branch_cursor=$((${#branch_names[@]} - 1))
+                        ((branch_cursor < count - 1)) && ((branch_cursor++))
                     ;;
                 esac
+
+                if (( branch_cursor != prev_cursor )); then
+                    ui_selector_viewport branch_offset "$branch_cursor" "$count" 12 "$branch_term_rows"
+                    if (( branch_offset == prev_offset && ! branch_term_resized && branch_rendered_once )); then
+                        draw_branch_selector_move "$prev_cursor" "$branch_cursor"
+                    else
+                        need_full_redraw=1
+                    fi
+                fi
             fi
         fi
     done
@@ -277,13 +357,13 @@ switch_to_branch() {
     fi
 
     if [[ "$kind" == 'remote' ]] && ! local_branch_exists "$target"; then
-        if ! git switch --track -c "$target" "$target_ref"; then
+        if ! run_git_step "Tracking $target from origin..." "Switched to tracking branch $target." git switch --track -c "$target" "$target_ref"; then
             print_error "Could not create local tracking branch '$target'."
             return 1
         fi
         # switch requires a branch name (a full ref would detach HEAD). Disable
         # remote guessing; this operand can only select an existing local branch.
-        elif ! git -c core.warnAmbiguousRefs=false switch --no-guess -- "$target"; then
+    elif ! run_git_step "Switching to $target..." "Switched to $target." git -c core.warnAmbiguousRefs=false switch --no-guess -- "$target"; then
         print_error "Could not switch to $target."
         return 1
     fi
@@ -297,8 +377,7 @@ sync_current_branch() {
     upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return 1
 
     if [[ -n "$upstream" ]]; then
-        printf 'Synchronizing %s with %s...\n' "$branch" "$upstream"
-        if ! git pull --ff-only; then
+        if ! run_git_step "Synchronizing $branch with $upstream..." "Synchronizing $branch with $upstream — up to date." git pull --ff-only; then
             print_error "Could not fast-forward $branch. No automatic merge was created."
             return 1
         fi
@@ -312,8 +391,7 @@ sync_current_branch() {
             return 1
         fi
 
-        printf 'Synchronizing %s with origin/%s...\n' "$branch" "$branch"
-        if ! git pull --ff-only; then
+        if ! run_git_step "Synchronizing $branch with origin/$branch..." "Synchronizing $branch with origin/$branch — up to date." git pull --ff-only; then
             print_error "Could not fast-forward $branch. No automatic merge was created."
             return 1
         fi
@@ -361,7 +439,7 @@ choose_and_switch_branch() {
     select_branch 'Choose a branch:'
     rc=$?
     if (( rc != 0 )); then
-        (( rc != 2 )) || echo 'Branch selection cancelled.'
+        (( rc != 2 )) || print_warn 'Branch selection cancelled.'
         return "$rc"
     fi
 

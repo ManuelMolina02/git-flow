@@ -1,6 +1,6 @@
 # Mapping
 
-Indexação da estrutura atual do projeto **Git Flow**, com a responsabilidade principal de cada pasta e arquivo.
+Indexação da estrutura atual do projeto **GitFlow**, com a responsabilidade principal de cada pasta e arquivo.
 
 # bin
 
@@ -48,7 +48,7 @@ Concentra o estado e os fluxos de alto nível da sessão. Registra os dados `FLO
 
 ## `smoke-test.sh`
 
-Suíte de testes de fumaça para validar comportamentos essenciais do Git Flow, incluindo preflight, estados de arquivos, seletor, filtros, busca, preview, ajuda e cenários fundamentais de commit.
+Suíte de testes de fumaça para validar comportamentos essenciais do GitFlow, incluindo preflight, estados de arquivos, seletor, filtros, busca, preview, ajuda e cenários fundamentais de commit.
 
 ## `integration-test.sh`
 
@@ -66,11 +66,11 @@ Driver de terminal pseudo-interativo utilizado pela suíte para automatizar a in
 
 ## `package.json`
 
-Metadados e configuração de distribuição npm. Define nome e versão do pacote, expõe o comando global `flow`, delimita os arquivos publicados e fornece scripts para validação de sintaxe e execução das suítes de teste.
+Metadados e configuração de distribuição npm. Define nome e versão do pacote, expõe o comando global `gitflow`, delimita os arquivos publicados e fornece scripts para validação de sintaxe e execução das suítes de teste.
 
 ## `README.md`
 
-Documentação principal de uso do Git Flow. Apresenta propósito, funcionalidades, requisitos, instalação, comando `flow`, atalhos, workflow, desenvolvimento, estrutura do projeto e licença.
+Documentação principal de uso do GitFlow. Apresenta propósito, funcionalidades, requisitos, instalação, comando `gitflow`, atalhos, workflow, desenvolvimento, estrutura do projeto e licença.
 
 ## `CHANGELOG.md`
 
