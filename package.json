@@ -1,6 +1,6 @@
 {
     "name": "@manuel.molinaa/git-flow-cli",
-    "version": "2.3.5",
+    "version": "2.4.0",
     "description": "GitFlow — Interactive Git workflow manager for branch, commit, push and integration workflows.",
     "license": "MIT",
     "type": "commonjs",
