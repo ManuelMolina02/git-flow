@@ -166,55 +166,11 @@ kbd {
   line-height: 1;
 }
 
-.version-badge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--emerald-soft);
-  color: var(--emerald-bright);
-  border: 1px solid var(--border-emerald);
-}
-
 .header-actions {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   flex-wrap: wrap;
-}
-
-.install-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  background: var(--bg-terminal);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  padding: 0.28rem 0.35rem 0.28rem 0.85rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.install-pill:hover {
-  border-color: var(--border-emerald);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.08);
-}
-
-.install-pill .prompt-char {
-  color: var(--emerald);
-  user-select: none;
-}
-
-.install-pill code {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--text-strong);
-  font-size: 0.78rem;
 }
 
 .icon-link {
@@ -353,21 +309,6 @@ kbd {
   margin: 0 auto 2.5rem;
 }
 
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.28rem 0.75rem;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--cyan);
-  background: var(--cyan-soft);
-  border: 1px solid var(--border-cyan);
-  margin-bottom: 1rem;
-}
-
 .hero h1 {
   margin: 0 0 0.85rem;
   font-size: clamp(2rem, 4.4vw, 3.05rem);
@@ -451,16 +392,17 @@ kbd {
 .sim-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
 }
 
 .sim-step-group {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
@@ -537,16 +479,12 @@ kbd {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--text-muted);
+  text-align: center;
 }
 
-.terminal-badge {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 0.14rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--emerald-soft);
-  color: var(--emerald-bright);
-  border: 1px solid var(--border-emerald);
+.terminal-spacer {
+  width: 46px;
+  flex-shrink: 0;
 }
 
 .terminal-body {
@@ -1090,10 +1028,6 @@ tbody tr:hover {
 
   .main-container {
     padding: 1.5rem 1rem 3rem;
-  }
-
-  .install-pill {
-    display: none;
   }
 }
 

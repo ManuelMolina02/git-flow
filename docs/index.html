@@ -17,16 +17,9 @@
       <a class="brand" href="#overview" data-jump-tab="overview">
         <span class="brand-diamond" aria-hidden="true">◆</span>
         <span>GITFLOW</span>
-        <span class="version-badge">v2.4.0</span>
       </a>
 
       <div class="header-actions">
-        <div class="install-pill" title="Install GitFlow globally via npm">
-          <span class="prompt-char">$</span>
-          <code>npm install -g @manuel.molinaa/git-flow-cli</code>
-          <button type="button" class="copy-btn" data-copy="npm install -g @manuel.molinaa/git-flow-cli" aria-label="Copy npm install command">Copy</button>
-        </div>
-
         <a class="icon-link" href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 7.334v8h6.666v1.332H12v-1.332h12v-8H0zm6.666 6.664H5.334v-4H3.999v4H1.335V8.667h5.331v5.331zm4 0v1.336H8.001V8.667h5.334v5.332h-2.669v-.001zm12.001 0h-1.33v-4h-1.336v4h-1.335v-4h-1.33v4h-2.671V8.667h8.002v5.331zM10.665 10H12v2.667h-1.335V10z"/></svg>
           <span>NPM</span>
@@ -71,7 +64,6 @@
          ================================================================== -->
     <section id="panel-overview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
       <div class="hero">
-        <div class="hero-eyebrow">◆ @manuel.molinaa/git-flow-cli · v2.4.0</div>
         <h1>Interactive Git TUI &amp; <span class="gradient-text">TypeScript AST Engine</span></h1>
         <p>
           A zero-flicker terminal workflow manager for selective commits, branch orchestration, and safe integrations — paired with a fast TypeScript AST engine for incremental symbol indexing, semantic slicing, dead code analysis, and Git symbol recovery.
@@ -93,7 +85,6 @@
             <button type="button" class="sim-step-btn" data-sim="commit" aria-pressed="false">[3. Commit]</button>
             <button type="button" class="sim-step-btn" data-sim="push" aria-pressed="false">[4. Push]</button>
           </div>
-          <span class="sim-caption" id="sim-stage-caption">Inspect change distribution and toggle files or directories with zero flicker.</span>
         </div>
 
         <div class="terminal-window">
@@ -104,12 +95,12 @@
               <span class="dot-green"></span>
             </div>
             <span class="terminal-title">gitflow — my-project (feature/auth-flow)</span>
-            <span class="terminal-badge" id="sim-stage-badge">Stage 2 / 4 · Select</span>
+            <span class="terminal-spacer" aria-hidden="true"></span>
           </div>
 
           <div class="terminal-body">
             <!-- Screen 1: Branch -->
-            <pre class="sim-screen" data-sim-screen="branch"><span class="t-emerald">◆ GITFLOW</span>  <span class="t-muted">v2.4.0</span>                       <span class="t-cyan">my-project / feature/auth-flow</span>
+            <pre class="sim-screen" data-sim-screen="branch"><span class="t-emerald">◆ GITFLOW</span>
 <span class="t-emerald">● Branch</span> <span class="t-muted">───</span> <span class="t-muted">○ Select</span> <span class="t-muted">───</span> <span class="t-muted">○ Commit</span> <span class="t-muted">───</span> <span class="t-muted">○ Push</span>
 <span class="t-muted">──────────────────────────────────────────────────────────────────────────</span>
 <span class="t-emerald">✓</span> Preflight guard: <span class="t-bright">0 broken imports</span> <span class="t-muted">(in-memory TS check · 142ms)</span>
@@ -127,7 +118,7 @@
 <span class="t-muted">↑/↓ Move   Enter Confirm   Esc Exit</span></pre>
 
             <!-- Screen 2: Select -->
-            <pre class="sim-screen is-active" data-sim-screen="select"><span class="t-emerald">◆ GITFLOW</span>  <span class="t-muted">v2.4.0</span>                       <span class="t-cyan">my-project / feature/auth-flow</span>
+            <pre class="sim-screen is-active" data-sim-screen="select"><span class="t-emerald">◆ GITFLOW</span>
 <span class="t-emerald">✓ Branch</span> <span class="t-muted">───</span> <span class="t-emerald">● Select</span> <span class="t-muted">───</span> <span class="t-muted">○ Commit</span> <span class="t-muted">───</span> <span class="t-muted">○ Push</span>
 <span class="t-muted">──────────────────────────────────────────────────────────────────────────</span>
 <span class="t-muted">╭─ Change distribution ──────────────────────────────────────── 12 files ─╮</span>
@@ -146,7 +137,7 @@ Selected: <span class="t-emerald">4 / 12</span>
 <span class="t-muted">Space Toggle   Tab Fold   / Search   F Filter   V Diff   Enter Confirm</span></pre>
 
             <!-- Screen 3: Commit -->
-            <pre class="sim-screen" data-sim-screen="commit"><span class="t-emerald">◆ GITFLOW</span>  <span class="t-muted">v2.4.0</span>                       <span class="t-cyan">my-project / feature/auth-flow</span>
+            <pre class="sim-screen" data-sim-screen="commit"><span class="t-emerald">◆ GITFLOW</span>
 <span class="t-emerald">✓ Branch</span> <span class="t-muted">───</span> <span class="t-emerald">✓ Select</span> <span class="t-muted">───</span> <span class="t-emerald">● Commit</span> <span class="t-muted">───</span> <span class="t-muted">○ Push</span>
 <span class="t-muted">──────────────────────────────────────────────────────────────────────────</span>
 <span class="t-muted">╭─ Selected files (4) ────────────────────────────────────────────────────╮</span>
@@ -163,7 +154,7 @@ Selected: <span class="t-emerald">4 / 12</span>
 <span class="t-emerald">✓</span> Committed <span class="t-cyan">[a8f3c12]</span> feat(auth): add token refresh guard</pre>
 
             <!-- Screen 4: Push -->
-            <pre class="sim-screen" data-sim-screen="push"><span class="t-emerald">◆ GITFLOW</span>  <span class="t-muted">v2.4.0</span>                       <span class="t-cyan">my-project / feature/auth-flow</span>
+            <pre class="sim-screen" data-sim-screen="push"><span class="t-emerald">◆ GITFLOW</span>
 <span class="t-emerald">✓ Branch</span> <span class="t-muted">───</span> <span class="t-emerald">✓ Select</span> <span class="t-muted">───</span> <span class="t-emerald">✓ Commit</span> <span class="t-muted">───</span> <span class="t-emerald">● Push</span>
 <span class="t-muted">──────────────────────────────────────────────────────────────────────────</span>
 <span class="t-emerald">✓</span> Pushed <span class="t-bright">feature/auth-flow</span> → <span class="t-cyan">origin/feature/auth-flow</span> <span class="t-muted">(upstream tracked)</span>

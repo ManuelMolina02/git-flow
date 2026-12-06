@@ -99,27 +99,6 @@
      ======================================================================== */
   var simButtons = Array.prototype.slice.call(document.querySelectorAll('.sim-step-btn[data-sim]'));
   var simScreens = Array.prototype.slice.call(document.querySelectorAll('.sim-screen[data-sim-screen]'));
-  var simBadge = document.getElementById('sim-stage-badge');
-  var simCaption = document.getElementById('sim-stage-caption');
-
-  var SIM_META = {
-    branch: {
-      badge: 'Stage 1 / 4 · Branch',
-      caption: 'Preflight guard runs in-memory before choosing or creating your working branch.'
-    },
-    select: {
-      badge: 'Stage 2 / 4 · Select',
-      caption: 'Inspect change distribution and toggle files or directories with zero flicker.'
-    },
-    commit: {
-      badge: 'Stage 3 / 4 · Commit',
-      caption: 'Review compact summary, write your commit message, and keep unrelated staged files intact.'
-    },
-    push: {
-      badge: 'Stage 4 / 4 · Push',
-      caption: 'Auto-tracks upstream branches and renders a clean framed execution summary.'
-    }
-  };
 
   function selectSimStep(stepId) {
     simButtons.forEach(function (btn) {
@@ -132,12 +111,6 @@
       var active = screen.getAttribute('data-sim-screen') === stepId;
       screen.classList.toggle('is-active', active);
     });
-
-    var meta = SIM_META[stepId];
-    if (meta) {
-      if (simBadge) simBadge.textContent = meta.badge;
-      if (simCaption) simCaption.textContent = meta.caption;
-    }
   }
 
   simButtons.forEach(function (btn) {
