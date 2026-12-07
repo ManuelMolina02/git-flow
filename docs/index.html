@@ -202,7 +202,14 @@ Selected: <span class="t-emerald">4 / 12</span>
       <div class="section-block">
         <div class="section-header">
           <h2>
-
+            <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="18" cy="6" r="3"></circle>
+              <circle cx="18" cy="18" r="3"></circle>
+              <path d="M6 9v6a3 3 0 0 0 3 3h6"></path>
+              <path d="M9 6h6"></path>
+            </svg>
             <span data-i18n="flow.heading">How GitFlow Works</span>
           </h2>
           <p data-i18n="flow.subtitle">
@@ -211,47 +218,135 @@ Selected: <span class="t-emerald">4 / 12</span>
           </p>
         </div>
 
+        <div class="diagram-card">
+          <svg class="workflow-svg" viewBox="0 0 960 356" role="img"
+            aria-label="GitFlow workflow and decision tree diagram" data-i18n-aria="flow.ariaDiagram"
+            xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#0e1525" stop-opacity="0.96" />
+              </linearGradient>
+              <linearGradient id="grad-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#0e1525" stop-opacity="0.96" />
+              </linearGradient>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+              </marker>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee" />
+              </marker>
+            </defs>
 
+            <!-- Connectors: Root -> Universal TUI & Decision Node -->
+            <path d="M 212 175 C 248 175, 248 76, 286 76" fill="none" stroke="#10b981" stroke-width="2"
+              marker-end="url(#arrow-emerald)" />
+            <path d="M 212 175 C 248 175, 248 264, 286 264" fill="none" stroke="#22d3ee" stroke-width="2"
+              stroke-dasharray="5 4" marker-end="url(#arrow-cyan)" />
+
+            <!-- Connectors: Decision Node -> Guard & Optional AST -->
+            <line x1="510" y1="264" x2="524" y2="264" stroke="#22d3ee" stroke-width="2" />
+            <path d="M 564 264 C 580 264, 580 198, 594 198" fill="none" stroke="#22d3ee" stroke-width="2"
+              marker-end="url(#arrow-cyan)" />
+            <path d="M 564 264 C 580 264, 580 296, 594 296" fill="none" stroke="#22d3ee" stroke-width="2"
+              marker-end="url(#arrow-cyan)" />
+
+            <!-- Node 1: Root CLI Entrypoint -->
+            <g class="svg-node">
+              <rect x="16" y="132" width="196" height="86" rx="12" fill="#0e1525" stroke="#34d399" stroke-width="1.6" />
+              <text x="114" y="168" text-anchor="middle" fill="#34d399" font-family="var(--font-mono)" font-size="16"
+                font-weight="700" data-i18n="flow.nodeRootTitle">gitflow</text>
+              <text x="114" y="194" text-anchor="middle" fill="#94a3b8" font-family="var(--font-sans)" font-size="11.5"
+                data-i18n="flow.nodeRootSub">Run in any Git repo</text>
+            </g>
+
+            <!-- Node 2: Universal TUI -->
+            <g class="svg-node">
+              <rect x="292" y="24" width="652" height="104" rx="12" fill="url(#grad-emerald)" stroke="#10b981"
+                stroke-width="1.5" />
+              <text x="314" y="51" fill="#34d399" font-family="var(--font-mono)" font-size="10.5" font-weight="700"
+                letter-spacing="1.1" data-i18n="flow.nodeTuiBadge">UNIVERSAL</text>
+              <text x="922" y="51" text-anchor="end" fill="#94a3b8" font-family="var(--font-sans)" font-size="11.5"
+                data-i18n="flow.nodeTuiNote">Zero-flicker Bash + ANSI · Any language</text>
+              <text x="314" y="79" fill="#f8fafc" font-family="var(--font-sans)" font-size="16" font-weight="700"
+                data-i18n="flow.nodeTuiTitle">Interactive Git TUI</text>
+              <text x="314" y="106" fill="#34d399" font-family="var(--font-mono)" font-size="13" font-weight="600"
+                data-i18n="flow.nodeTuiSteps">Branch → Select → Commit → Push → Sync</text>
+            </g>
+
+            <!-- Node 3: Automatic Decision Condition -->
+            <g class="svg-node">
+              <rect x="292" y="218" width="218" height="92" rx="12" fill="#0b111e" stroke="#22d3ee" stroke-width="1.5"
+                stroke-dasharray="5 4" />
+              <text x="401" y="254" text-anchor="middle" fill="#22d3ee" font-family="var(--font-mono)" font-size="11"
+                font-weight="600">tsconfig.json</text>
+              <text x="401" y="278" text-anchor="middle" fill="#f8fafc" font-family="var(--font-sans)" font-size="13"
+                font-weight="600" data-i18n="flow.nodeDecisionTitle">tsconfig.json detected?</text>
+            </g>
+
+            <!-- Decision Yes Pill -->
+            <g class="svg-yes-pill">
+              <rect x="524" y="250" width="40" height="28" rx="14" fill="#0c2635" stroke="#22d3ee" stroke-width="1.2" />
+              <text x="544" y="268" text-anchor="middle" fill="#22d3ee" font-family="var(--font-sans)" font-size="11.5"
+                font-weight="700" data-i18n="flow.nodeDecisionYes">Yes</text>
+            </g>
+
+            <!-- Node 4: Silent Preflight Guard -->
+            <g class="svg-node">
+              <rect x="600" y="160" width="344" height="76" rx="12" fill="url(#grad-cyan)" stroke="#22d3ee"
+                stroke-width="1.4" />
+              <text x="620" y="191" fill="#f8fafc" font-family="var(--font-sans)" font-size="14.5" font-weight="700"
+                data-i18n="flow.nodeGuardTitle">Silent Preflight Guard</text>
+              <text x="620" y="214" fill="#94a3b8" font-family="var(--font-sans)" font-size="11.8"
+                data-i18n="flow.nodeGuardSub">In-memory broken-import check on launch</text>
+            </g>
+
+            <!-- Node 5: Optional AST Engine -->
+            <g class="svg-node">
+              <rect x="600" y="252" width="344" height="88" rx="12" fill="url(#grad-cyan)" stroke="#22d3ee"
+                stroke-width="1.4" />
+              <text x="620" y="273" fill="#22d3ee" font-family="var(--font-mono)" font-size="10" font-weight="700"
+                letter-spacing="1" data-i18n="flow.nodeAstBadge">OPTIONAL AST ENGINE</text>
+              <text x="620" y="294" fill="#f8fafc" font-family="var(--font-sans)" font-size="14.5" font-weight="700"
+                data-i18n="flow.nodeAstTitle">Context, Slicing &amp; Audits</text>
+              <text x="620" y="315" fill="#34d399" font-family="var(--font-mono)" font-size="11.5" font-weight="600"
+                data-i18n="flow.nodeAstFlow1">init → context → --slice</text>
+              <text x="620" y="331" fill="#94a3b8" font-family="var(--font-mono)" font-size="11.2"
+                data-i18n="flow.nodeAstFlow2">audit --analyze-dead-code · recover</text>
+            </g>
+          </svg>
+        </div>
       </div>
 
       <!-- 4. Compact Quick Start -->
       <div class="section-block">
-        <div class="section-header">
-          <h2>
-
-            <span data-i18n="quickStart.heading">Quick Start</span>
-          </h2>
-          <p data-i18n="quickStart.subtitle">Install once globally and launch in any local Git repository.</p>
-        </div>
-
-        <div class="req-strip">
-          <span class="req-strip-label">
-
-            <strong data-i18n="quickStart.reqLabel">Requirements</strong>
-          </span>
-          <div class="req-items">
-            <span>Git</span>
-            <span class="req-dot" aria-hidden="true">·</span>
-            <span>Bash</span>
-            <span class="req-dot" aria-hidden="true">·</span>
-            <span>Node &gt;= 18</span>
-            <span class="req-dot" aria-hidden="true">·</span>
-            <span data-i18n="quickStart.reqTerminal">ANSI Terminal</span>
-          </div>
-        </div>
 
         <div class="grid-2">
           <article class="card card-emerald">
             <h3 class="card-title">
               <span class="card-title-main">
 
-                <span data-i18n="quickStart.installTitle">Install &amp; Launch</span>
+                <span data-i18n="quickStart.installTitle">Requirements &amp; Install</span>
               </span>
-              <span class="tag tag-emerald" data-i18n="quickStart.installBadge">Universal</span>
             </h3>
             <p class="card-desc" data-i18n-html="quickStart.installDesc">
               Installs the <code>gitflow</code> CLI globally with the compiled AST engine included.
             </p>
+            <div class="req-items">
+              <span>Git</span>
+              <span class="req-dot" aria-hidden="true">·</span>
+              <span>Bash</span>
+              <span class="req-dot" aria-hidden="true">·</span>
+              <span>Node &gt;= 18</span>
+              <span class="req-dot" aria-hidden="true">·</span>
+              <span data-i18n="quickStart.reqTerminal">ANSI Terminal</span>
+            </div>
+          </article>
+          <article class="card card-emerald">
+
             <div class="code-block">
               <div class="code-header">
                 <span>bash</span>
@@ -266,16 +361,8 @@ Selected: <span class="t-emerald">4 / 12</span>
           </article>
 
           <article class="card card-cyan">
-            <h3 class="card-title">
-              <span class="card-title-main">
 
-                <span data-i18n="quickStart.astTitle">Optional AST Context</span>
-              </span>
-              <span class="tag tag-cyan" data-i18n="quickStart.astBadge">TS / JS</span>
-            </h3>
-            <p class="card-desc" data-i18n="quickStart.astDesc">
-              Generate config, build incremental symbol maps, and run broken-import or dead-code audits.
-            </p>
+
             <div class="code-block">
               <div class="code-header">
                 <span>bash</span>
@@ -301,7 +388,19 @@ Selected: <span class="t-emerald">4 / 12</span>
       hidden>
       <div class="section-header">
         <h2>
-
+          <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="15" y1="1" x2="15" y2="4"></line>
+            <line x1="9" y1="20" x2="9" y2="23"></line>
+            <line x1="15" y1="20" x2="15" y2="23"></line>
+            <line x1="20" y1="9" x2="23" y2="9"></line>
+            <line x1="20" y1="14" x2="23" y2="14"></line>
+            <line x1="1" y1="9" x2="4" y2="9"></line>
+            <line x1="1" y1="14" x2="4" y2="14"></line>
+          </svg>
           <span data-i18n="engine.heading">AST Engine &amp; Configuration</span>
         </h2>
         <p data-i18n-html="engine.subtitleHtml">
@@ -357,17 +456,24 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card card-emerald">
           <h3 class="card-title">
             <span class="card-title-main">
-
+              <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
               <span data-i18n="engine.capGuardTitle">Automatic Preflight Guard</span>
             </span>
-            <span class="tag tag-emerald" data-i18n="engine.capGuardBadge">Zero Disk Writes</span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capGuardDescHtml">
             Runs an in-memory broken-import check before opening the TUI whenever <code>tsconfig.json</code> is
             detected.
           </p>
           <div class="callout callout-amber">
-
+            <svg class="icon-svg icon-amber callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
             <code>2 broken import(s) in 1 module(s) — run 'gitflow audit'</code>
           </div>
         </article>
@@ -375,10 +481,12 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card card-cyan">
           <h3 class="card-title">
             <span class="card-title-main">
-
+              <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
               <span data-i18n="engine.capCacheTitle">Incremental SHA-1 Cache</span>
             </span>
-            <span class="tag tag-cyan">.gitflow-cache.json</span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capCacheDescHtml">
             Hashes source files in <code>.gitflow-cache.json</code> to skip unchanged modules, prune deletions, and
@@ -393,17 +501,20 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card">
           <h3 class="card-title">
             <span class="card-title-main">
-
+              <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
               <span data-i18n="engine.capSliceTitle">Semantic Slicing</span>
             </span>
-            <span class="tag tag-cyan">--slice · --fallback</span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capSliceDescHtml">
             Extract exact AST symbol blocks (<code>path::Symbol</code>) for focused LLM context without loading full
             files.
           </p>
           <div class="code-block">
-            <div class="code-header">
+            <div class="code-header overflow-hidden">
               <span>bash</span>
               <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
             </div>
@@ -416,10 +527,12 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card">
           <h3 class="card-title">
             <span class="card-title-main">
-
+              <svg class="icon-svg icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
               <span data-i18n="engine.capDeadTitle">Dead Code Analysis</span>
             </span>
-            <span class="tag tag-amber">--analyze-dead-code</span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capDeadDescHtml">
             Finds exported symbols with zero dependents while automatically excluding framework entry points and your
@@ -440,7 +553,13 @@ Selected: <span class="t-emerald">4 / 12</span>
       <div class="section-block">
         <div class="section-header">
           <h2>
-
+            <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+              </path>
+            </svg>
             <span data-i18n="config.heading">Configuration</span>
           </h2>
           <p data-i18n-html="config.subtitleHtml">
@@ -514,7 +633,11 @@ Selected: <span class="t-emerald">4 / 12</span>
       <div class="section-block">
         <div class="dev-strip">
           <div class="dev-strip-header">
-
+            <svg class="icon-svg icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
             <span data-i18n="dev.heading">Local Development &amp; Release</span>
           </div>
           <div class="dev-strip-items">
