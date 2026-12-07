@@ -2,36 +2,32 @@
 
 <div align="center">
 
-<h1>◆ GITFLOW</h1>
-
 <p>
-  <strong>Interactive Git Workflow TUI &amp; TypeScript Architectural Context Engine</strong>
+  <a href="https://manuelmolina02.github.io/git-flow/#overview" target="_blank" rel="noopener noreferrer">
+    <img src="https://raw.githubusercontent.com/ManuelMolina02/git-flow/master/docs/assets/readme-hero.svg" width="100%" alt="GitFlow — Interactive Git TUI &amp; AST Context Engine" />
+  </a>
 </p>
 
 <p>
-  A zero-flicker terminal workflow manager for selective commits, branch orchestration, and safe integrations — paired with a fast TypeScript AST engine for incremental symbol indexing, semantic slicing, dead code detection, and Git symbol recovery.
-</p>
-
-<p>
-  <a href="https://manuelmolina02.github.io/git-flow/">
+  <a href="https://manuelmolina02.github.io/git-flow/#overview" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/Interactive_Docs-Live_TUI_Simulator_%26_Reference-10b981?style=for-the-badge&logo=githubpages&logoColor=white" alt="Interactive Documentation on GitHub Pages" />
   </a>
 </p>
 
 <p>
-  <sub>Explore the <strong>4-step live TUI simulator</strong>, searchable keyboard shortcuts, semantic slicing guide, and configuration reference on <a href="https://manuelmolina02.github.io/git-flow/"><strong>GitHub Pages</strong></a> (or locally via <a href="./docs/index.html"><code>docs/index.html</code></a>).</sub>
+  <sub>Explore the <strong>4-step live TUI simulator</strong>, visual workflow tree, semantic slicing guide, and configuration reference on <a href="https://manuelmolina02.github.io/git-flow/#overview" target="_blank" rel="noopener noreferrer"><strong>GitHub Pages</strong></a>.</sub>
 </p>
 
 <br />
 
 <p>
-  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli">
+  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/npm/v/@manuel.molinaa/git-flow-cli?style=flat-square&color=10b981&label=npm" alt="npm version" />
   </a>
   <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-10b981?style=flat-square" alt="Node >= 18" />
   <img src="https://img.shields.io/badge/TUI-Pure%20Bash%20%2B%20ANSI-0f172a?style=flat-square" alt="Pure Bash TUI" />
   <img src="https://img.shields.io/badge/Engine-TypeScript%20AST-3178c6?style=flat-square" alt="TypeScript AST" />
-  <a href="./LICENSE">
+  <a href="https://github.com/ManuelMolina02/git-flow/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" alt="MIT License" />
   </a>
 </p>
@@ -75,14 +71,14 @@ npm uninstall -g @manuel.molinaa/git-flow-cli
 
 <div align="center">
 
-Released under the <a href="./LICENSE"><strong>MIT License</strong></a>.
+Released under the <a href="https://github.com/ManuelMolina02/git-flow/blob/master/LICENSE" target="_blank" rel="noopener noreferrer"><strong>MIT License</strong></a>.
 
 <p>
-  <a href="https://manuelmolina02.github.io/git-flow/">Interactive Docs</a>
+  <a href="https://manuelmolina02.github.io/git-flow/#overview" target="_blank" rel="noopener noreferrer">Interactive Docs</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli">NPM</a>
+  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli" target="_blank" rel="noopener noreferrer">NPM</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/ManuelMolina02/git-flow">GitHub</a>
+  <a href="https://github.com/ManuelMolina02/git-flow" target="_blank" rel="noopener noreferrer">GitHub</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#top">↑ Back to top</a>
 </p>

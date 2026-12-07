@@ -1,10 +1,74 @@
 (function () {
   'use strict';
 
+  var STORAGE_KEY = 'gitflow_docs_lang';
+  var SUPPORTED_LANGS = ['en', 'pt', 'es'];
+  var DICT = window.GITFLOW_I18N || {};
+  var currentLang = 'en';
+
   /* ========================================================================
-     1. Interactive Tab System + URL Hash Sync + Animated Indicator
+     1. Helpers for Nested i18n Key Resolution & Safe Storage
      ======================================================================== */
-  var VALID_TABS = ['overview', 'quick-start', 'tui', 'engine', 'config'];
+  function getByPath(obj, path) {
+    if (!obj || !path) return undefined;
+    var parts = path.split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length; i += 1) {
+      if (cur == null || typeof cur !== 'object') return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function t(key) {
+    var val = getByPath(DICT[currentLang], key);
+    if (val !== undefined) return val;
+    var fallback = getByPath(DICT.en, key);
+    return fallback !== undefined ? fallback : '';
+  }
+
+  function readSavedLang() {
+    try {
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
+    } catch (_) {
+      // Ignore storage restrictions
+    }
+    return null;
+  }
+
+  function saveLang(lang) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch (_) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function detectInitialLang() {
+    var saved = readSavedLang();
+    if (saved) return saved;
+
+    var navLang = (
+      (navigator.languages && navigator.languages[0]) ||
+      navigator.language ||
+      'en'
+    ).toLowerCase();
+
+    if (navLang.indexOf('pt') === 0) return 'pt';
+    if (navLang.indexOf('es') === 0) return 'es';
+    return 'en';
+  }
+
+  /* ========================================================================
+     2. Interactive 2-Tab System + URL Hash Sync + Animated Indicator
+     ======================================================================== */
+  var VALID_TABS = ['overview', 'engine'];
+  var LEGACY_TAB_MAP = {
+    'quick-start': 'overview',
+    tui: 'overview',
+    config: 'engine'
+  };
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-tab]'));
   var tabPanels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel[data-panel]'));
   var tabIndicator = document.getElementById('tab-indicator');
@@ -15,8 +79,14 @@
     tabIndicator.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
   }
 
+  function resolveTab(rawId) {
+    if (VALID_TABS.indexOf(rawId) !== -1) return rawId;
+    if (LEGACY_TAB_MAP[rawId]) return LEGACY_TAB_MAP[rawId];
+    return 'overview';
+  }
+
   function activateTab(tabId, updateHash) {
-    var target = VALID_TABS.indexOf(tabId) !== -1 ? tabId : 'overview';
+    var target = resolveTab(tabId);
     var activeBtn = null;
 
     tabButtons.forEach(function (btn) {
@@ -33,10 +103,6 @@
     });
 
     positionIndicator(activeBtn);
-
-    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-    }
 
     if (updateHash) {
       var nextHash = '#' + target;
@@ -71,13 +137,11 @@
     });
   });
 
-  // Cross-links inside page (e.g. "Jump to Quick Start")
   document.addEventListener('click', function (e) {
     var link = e.target.closest('[data-jump-tab]');
     if (!link) return;
     e.preventDefault();
-    var tabId = link.getAttribute('data-jump-tab');
-    activateTab(tabId, true);
+    activateTab(link.getAttribute('data-jump-tab'), true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -92,15 +156,82 @@
     positionIndicator(current);
   });
 
-  syncFromHash();
+  /* ========================================================================
+     3. Zero-Reload Multilingual Engine (EN | PT | ES)
+     ======================================================================== */
+  var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn[data-lang]'));
+
+  function applyLanguage(lang, persist) {
+    var target = SUPPORTED_LANGS.indexOf(lang) !== -1 ? lang : 'en';
+    currentLang = target;
+    document.documentElement.lang = target;
+
+    if (persist) {
+      saveLang(target);
+    }
+
+    var title = t('meta.title');
+    if (title) document.title = title;
+
+    var descMeta = document.querySelector('meta[name="description"]');
+    var desc = t('meta.description');
+    if (descMeta && desc) descMeta.setAttribute('content', desc);
+
+    var textNodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < textNodes.length; i += 1) {
+      var el = textNodes[i];
+      var key = el.getAttribute('data-i18n');
+      var value = t(key);
+      if (value) el.textContent = value;
+    }
+
+    var htmlNodes = document.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < htmlNodes.length; j += 1) {
+      var htmlEl = htmlNodes[j];
+      var htmlKey = htmlEl.getAttribute('data-i18n-html');
+      var htmlVal = t(htmlKey);
+      if (htmlVal) htmlEl.innerHTML = htmlVal;
+    }
+
+    var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < ariaNodes.length; k += 1) {
+      var ariaEl = ariaNodes[k];
+      var ariaKey = ariaEl.getAttribute('data-i18n-aria');
+      var ariaVal = t(ariaKey);
+      if (ariaVal) ariaEl.setAttribute('aria-label', ariaVal);
+    }
+
+    langButtons.forEach(function (btn) {
+      var active = btn.getAttribute('data-lang') === target;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    // Reposition active tab indicator after translated label widths update
+    var currentTab = document.querySelector('.tab-btn[aria-selected="true"]');
+    positionIndicator(currentTab);
+  }
+
+  langButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyLanguage(btn.getAttribute('data-lang'), true);
+    });
+  });
 
   /* ========================================================================
-     2. Interactive 4-Step TUI Simulator
+     4. 4-Stage Step-by-Step TUI Carousel
      ======================================================================== */
+  var STAGES = ['branch', 'select', 'commit', 'push'];
+  var currentStageIndex = 0;
   var simButtons = Array.prototype.slice.call(document.querySelectorAll('.sim-step-btn[data-sim]'));
   var simScreens = Array.prototype.slice.call(document.querySelectorAll('.sim-screen[data-sim-screen]'));
+  var navButtons = Array.prototype.slice.call(document.querySelectorAll('.carousel-nav-btn[data-carousel-dir]'));
 
-  function selectSimStep(stepId) {
+  function selectStageByIndex(index) {
+    var safeIdx = ((index % STAGES.length) + STAGES.length) % STAGES.length;
+    currentStageIndex = safeIdx;
+    var stepId = STAGES[safeIdx];
+
     simButtons.forEach(function (btn) {
       var active = btn.getAttribute('data-sim') === stepId;
       btn.classList.toggle('is-active', active);
@@ -115,12 +246,20 @@
 
   simButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      selectSimStep(btn.getAttribute('data-sim'));
+      var idx = STAGES.indexOf(btn.getAttribute('data-sim'));
+      if (idx !== -1) selectStageByIndex(idx);
+    });
+  });
+
+  navButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var dir = parseInt(btn.getAttribute('data-carousel-dir'), 10) || 1;
+      selectStageByIndex(currentStageIndex + dir);
     });
   });
 
   /* ========================================================================
-     3. One-Click Copy Buttons (Clipboard API + file:// Fallback)
+     5. One-Click Copy Buttons (Clipboard API + file:// Fallback)
      ======================================================================== */
   function copyTextToClipboard(text) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -159,67 +298,21 @@
     if (!text) return;
 
     copyTextToClipboard(text.trim()).then(function () {
-      var original = btn.getAttribute('data-label') || btn.textContent;
-      if (!btn.getAttribute('data-label')) {
-        btn.setAttribute('data-label', original);
-      }
-      btn.textContent = 'Copied ✓';
+      btn.textContent = t('ui.copied') || 'Copied ✓';
       btn.classList.add('is-copied');
 
       clearTimeout(btn._copyTimer);
       btn._copyTimer = setTimeout(function () {
-        btn.textContent = btn.getAttribute('data-label') || 'Copy';
+        btn.textContent = t('ui.copy') || 'Copy';
         btn.classList.remove('is-copied');
       }, 1800);
     });
   });
 
   /* ========================================================================
-     4. Keyboard Shortcuts Search & Category Filter (TUI Tab)
+     6. Initialize State
      ======================================================================== */
-  var searchInput = document.getElementById('shortcut-search');
-  var filterPills = Array.prototype.slice.call(document.querySelectorAll('.filter-pill[data-cat]'));
-  var shortcutRows = Array.prototype.slice.call(document.querySelectorAll('#shortcuts-tbody tr'));
-  var matchCountEl = document.getElementById('shortcut-match-count');
-  var emptyStateEl = document.getElementById('shortcuts-empty');
-  var activeCategory = 'all';
-
-  function applyShortcutFilter() {
-    if (!shortcutRows.length) return;
-    var query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-    var visible = 0;
-
-    shortcutRows.forEach(function (row) {
-      var cat = row.getAttribute('data-category') || '';
-      var haystack = (row.getAttribute('data-search') || row.textContent || '').toLowerCase();
-      var matchesCat = activeCategory === 'all' || cat === activeCategory;
-      var matchesQuery = !query || haystack.indexOf(query) !== -1;
-      var show = matchesCat && matchesQuery;
-      row.style.display = show ? '' : 'none';
-      if (show) visible += 1;
-    });
-
-    if (matchCountEl) {
-      matchCountEl.textContent = visible + ' / ' + shortcutRows.length + ' shortcuts';
-    }
-    if (emptyStateEl) {
-      emptyStateEl.classList.toggle('is-visible', visible === 0);
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', applyShortcutFilter);
-  }
-
-  filterPills.forEach(function (pill) {
-    pill.addEventListener('click', function () {
-      activeCategory = pill.getAttribute('data-cat') || 'all';
-      filterPills.forEach(function (p) {
-        p.classList.toggle('is-active', p === pill);
-      });
-      applyShortcutFilter();
-    });
-  });
-
-  applyShortcutFilter();
+  syncFromHash();
+  applyLanguage(detectInitialLang(), false);
+  selectStageByIndex(0);
 })();
