@@ -91,7 +91,7 @@ pre {
 }
 
 /* Inline code */
-:not(pre) > code {
+:not(pre)>code {
   background: rgba(148, 163, 184, 0.11);
   border: 1px solid rgba(148, 163, 184, 0.16);
   color: var(--cyan);
@@ -110,10 +110,21 @@ pre {
   vertical-align: middle;
 }
 
-.icon-emerald { color: var(--emerald-bright); }
-.icon-cyan { color: var(--cyan); }
-.icon-amber { color: var(--amber); }
-.icon-muted { color: var(--text-muted); }
+.icon-emerald {
+  color: var(--emerald-bright);
+}
+
+.icon-cyan {
+  color: var(--cyan);
+}
+
+.icon-amber {
+  color: var(--amber);
+}
+
+.icon-muted {
+  color: var(--text-muted);
+}
 
 /* ==========================================================================
    Sticky Header, Language Switcher & 2-Tab Navigation
@@ -326,6 +337,7 @@ pre {
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -512,9 +524,20 @@ pre {
   border-radius: 50%;
 }
 
-.dot-red { background: #ef4444; opacity: 0.85; }
-.dot-yellow { background: #f59e0b; opacity: 0.85; }
-.dot-green { background: #10b981; opacity: 0.85; }
+.dot-red {
+  background: #ef4444;
+  opacity: 0.85;
+}
+
+.dot-yellow {
+  background: #f59e0b;
+  opacity: 0.85;
+}
+
+.dot-green {
+  background: #10b981;
+  opacity: 0.85;
+}
 
 .terminal-title {
   font-family: var(--font-mono);
@@ -554,6 +577,7 @@ pre {
     opacity: 0;
     transform: translateX(8px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -561,13 +585,35 @@ pre {
 }
 
 /* ANSI-like terminal colors */
-.t-emerald { color: #34d399; }
-.t-cyan { color: #22d3ee; }
-.t-amber { color: #fbbf24; }
-.t-rose { color: #fb7185; }
-.t-violet { color: #c084fc; }
-.t-muted { color: #64748b; }
-.t-bright { color: #f8fafc; font-weight: 600; }
+.t-emerald {
+  color: #34d399;
+}
+
+.t-cyan {
+  color: #22d3ee;
+}
+
+.t-amber {
+  color: #fbbf24;
+}
+
+.t-rose {
+  color: #fb7185;
+}
+
+.t-violet {
+  color: #c084fc;
+}
+
+.t-muted {
+  color: #64748b;
+}
+
+.t-bright {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
 .t-hl {
   background: rgba(16, 185, 129, 0.16);
   color: #f8fafc;
@@ -621,13 +667,14 @@ pre {
 }
 
 .req-items {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--text-muted);
+  margin-bottom: 0.5rem;
 }
 
 .req-dot {
@@ -656,9 +703,7 @@ pre {
   flex-direction: column;
 }
 
-.card:hover {
-  border-color: var(--border-strong);
-}
+
 
 .card-emerald {
   border-top: 2px solid var(--emerald);
@@ -788,6 +833,7 @@ pre {
   font-size: 0.81rem;
   line-height: 1.6;
   color: var(--text);
+  text-align: start;
 }
 
 .copy-btn {
@@ -822,13 +868,33 @@ pre {
 }
 
 /* Syntax tint helpers */
-.syn-comment { color: #64748b; }
-.syn-cmd { color: #34d399; }
-.syn-flag { color: #22d3ee; }
-.syn-str { color: #fbbf24; }
-.syn-key { color: #38bdf8; }
-.syn-num { color: #c084fc; }
-.syn-bool { color: #f472b6; }
+.syn-comment {
+  color: #64748b;
+}
+
+.syn-cmd {
+  color: #34d399;
+}
+
+.syn-flag {
+  color: #22d3ee;
+}
+
+.syn-str {
+  color: #fbbf24;
+}
+
+.syn-key {
+  color: #38bdf8;
+}
+
+.syn-num {
+  color: #c084fc;
+}
+
+.syn-bool {
+  color: #f472b6;
+}
 
 /* ==========================================================================
    Tables
