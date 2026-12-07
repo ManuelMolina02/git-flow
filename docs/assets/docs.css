@@ -642,44 +642,167 @@ pre {
 }
 
 /* ==========================================================================
-   Inline Requirements Strip (Quick Start)
+   Quick Start: Requirement Badges & 2-Column Install + Subcommands Grid
    ========================================================================== */
 
-.req-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  flex-wrap: wrap;
-  padding: 0.78rem 1.1rem;
-  margin-bottom: 1.15rem;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font-size: 0.88rem;
+.quickstart-header {
+  margin-bottom: 1.25rem;
 }
 
-.req-strip-label {
+.req-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.req-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--text-strong);
-}
-
-.req-items {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.38rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.req-dot {
-  color: var(--emerald);
-  font-weight: 700;
+.req-badge-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--emerald-bright);
+}
+
+.quickstart-grid {
+  width: 100%;
+  max-width: var(--max-width);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.quickstart-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.quickstart-col-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.quickstart-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.quickstart-card .code-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.quickstart-card .code-block pre {
+  flex: 1;
+}
+
+.subcommands-card {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.subcommands-table-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background: var(--bg-code);
+}
+
+.subcommands-table {
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.subcommands-table th:first-child,
+.subcommands-table td.cmd-cell {
+  width: 55%;
+}
+
+.subcommands-table th:last-child,
+.subcommands-table td.outputs-cell {
+  width: 45%;
+}
+
+.subcommands-table th {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.72rem;
+}
+
+.subcommands-table td {
+  padding: 0.72rem 0.85rem;
+  vertical-align: top;
+}
+
+.cmd-cell .cmd-pill {
+  display: inline-block;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--emerald-bright);
+  background: var(--emerald-soft);
+  border: 1px solid var(--border-emerald);
+  padding: 0.16rem 0.5rem;
+  border-radius: 5px;
+  margin-bottom: 0.34rem;
+  white-space: nowrap;
+}
+
+.cmd-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.cmd-desc code {
+  font-size: 0.76rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.output-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: flex-start;
+}
+
+.output-pills code {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  padding: 0.16rem 0.44rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* ==========================================================================
@@ -1076,6 +1199,12 @@ tbody tr:hover {
    Responsive Breakpoints
    ========================================================================== */
 
+@media (max-width: 960px) {
+  .quickstart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .config-grid {
     grid-template-columns: 1fr;
@@ -1116,5 +1245,10 @@ tbody tr:hover {
 
   .card-title {
     flex-wrap: wrap;
+  }
+
+  .subcommands-table th,
+  .subcommands-table td {
+    padding: 0.6rem 0.65rem;
   }
 }
