@@ -202,14 +202,7 @@ Selected: <span class="t-emerald">4 / 12</span>
       <div class="section-block">
         <div class="section-header">
           <h2>
-            <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="6" cy="6" r="3"></circle>
-              <circle cx="18" cy="6" r="3"></circle>
-              <circle cx="18" cy="18" r="3"></circle>
-              <path d="M6 9v6a3 3 0 0 0 3 3h6"></path>
-              <path d="M9 6h6"></path>
-            </svg>
+
             <span data-i18n="flow.heading">How GitFlow Works</span>
           </h2>
           <p data-i18n="flow.subtitle">
@@ -323,29 +316,28 @@ Selected: <span class="t-emerald">4 / 12</span>
 
       <!-- 4. Compact Quick Start -->
       <div class="section-block">
+        <h3 class="card-title">
+          <span class="card-title-main">
 
-        <div class="grid-2">
-          <article class="card card-emerald">
-            <h3 class="card-title">
-              <span class="card-title-main">
+            <span data-i18n="quickStart.installTitle">Requirements &amp; Install</span>
+          </span>
+        </h3>
+        <p class="card-desc" data-i18n-html="quickStart.installDesc">
+          Installs the <code>gitflow</code> CLI globally with the compiled AST engine included.
+        </p>
 
-                <span data-i18n="quickStart.installTitle">Requirements &amp; Install</span>
-              </span>
-            </h3>
-            <p class="card-desc" data-i18n-html="quickStart.installDesc">
-              Installs the <code>gitflow</code> CLI globally with the compiled AST engine included.
-            </p>
-            <div class="req-items">
-              <span>Git</span>
-              <span class="req-dot" aria-hidden="true">·</span>
-              <span>Bash</span>
-              <span class="req-dot" aria-hidden="true">·</span>
-              <span>Node &gt;= 18</span>
-              <span class="req-dot" aria-hidden="true">·</span>
-              <span data-i18n="quickStart.reqTerminal">ANSI Terminal</span>
-            </div>
-          </article>
-          <article class="card card-emerald">
+        <div class="req-items">
+          <span>Git</span>
+          <span class="req-dot" aria-hidden="true">·</span>
+          <span>Bash</span>
+          <span class="req-dot" aria-hidden="true">·</span>
+          <span>Node &gt;= 18</span>
+          <span class="req-dot" aria-hidden="true">·</span>
+          <span data-i18n="quickStart.reqTerminal">ANSI Terminal</span>
+        </div>
+        <div class="flex flex-col gap-4">
+
+          <article class="card card-emerald flex flex-col gap-4">
 
             <div class="code-block">
               <div class="code-header">
@@ -358,24 +350,23 @@ Selected: <span class="t-emerald">4 / 12</span>
 <span class="syn-comment" data-i18n="quickStart.installComment2"># Launch interactive TUI in any repo</span>
 <span class="syn-cmd">gitflow</span></code></pre>
             </div>
-          </article>
-
-          <article class="card card-cyan">
-
 
             <div class="code-block">
               <div class="code-header">
                 <span>bash</span>
                 <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
               </div>
-              <pre><code><span class="syn-comment" data-i18n="quickStart.astComment1"># Generate context.config.json</span>
-<span class="syn-cmd">gitflow</span> init
-<span class="syn-comment" data-i18n="quickStart.astComment2"># Build symbol index &amp; reference graph</span>
-<span class="syn-cmd">gitflow</span> context
-<span class="syn-comment" data-i18n="quickStart.astComment3"># Run broken-import &amp; dead-code audit</span>
-<span class="syn-cmd">gitflow</span> audit <span class="syn-flag">--analyze-dead-code</span></code></pre>
+              <pre>
+                <code>
+                  <span class="syn-comment" data-i18n="quickStart.astComment1"># Generate context.config.json</span>
+                <span class="syn-cmd">gitflow</span> init
+                <span class="syn-comment" data-i18n="quickStart.astComment2"># Build symbol index &amp; reference graph</span>
+                <span class="syn-cmd">gitflow</span> context
+                <span class="syn-comment" data-i18n="quickStart.astComment3"># Run broken-import &amp; dead-code audit</span>
+                <span class="syn-cmd">gitflow</span> audit <span class="syn-flag">--analyze-dead-code</span></code></pre>
             </div>
           </article>
+
         </div>
       </div>
     </section>
