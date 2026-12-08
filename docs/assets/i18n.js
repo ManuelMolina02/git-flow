@@ -28,7 +28,7 @@
         titleHtml:
           'Interactive Git TUI &amp; <span class="gradient-text">TypeScript AST Engine</span>',
         subtitle:
-          'A zero-flicker terminal workflow for selective commits and branch orchestration — paired with an incremental TypeScript AST engine for symbol indexing, semantic slicing, and dead code audits.'
+          'One zero-flicker CLI that adapts automatically: a universal Git TUI for selective commits and branch orchestration in any repo, unlocking TypeScript AST indexing, slicing, and audits whenever tsconfig.json is detected.'
       },
       carousel: {
         stage1: '1. Branch',
@@ -38,9 +38,6 @@
         ariaGroup: 'Interactive TUI workflow stages'
       },
       flow: {
-        heading: 'How GitFlow Works',
-        subtitle:
-          'One CLI that adapts automatically: universal Git TUI in any repository, plus TypeScript AST intelligence when tsconfig.json is present.',
         ariaDiagram: 'GitFlow workflow and decision tree diagram',
         nodeRootTitle: 'gitflow',
         nodeRootSub: 'Run in any Git repo',
@@ -77,7 +74,7 @@
       engine: {
         heading: 'AST Engine & Configuration',
         subtitleHtml:
-          'TypeScript Compiler API &amp; TypeChecker tooling built directly into <code>gitflow</code> for fast indexing, semantic slicing, and architectural audits.',
+          'Built-in analysis inside <code>gitflow</code> to map your TypeScript project, catch broken imports, and send cleaner context to AI.',
         subcommandsTitle: 'CLI Subcommands',
         colCommand: 'Command',
         colOutputs: 'Primary Outputs',
@@ -92,17 +89,17 @@
         capGuardTitle: 'Automatic Preflight Guard',
         capGuardBadge: 'Zero Disk Writes',
         capGuardDescHtml:
-          'Runs an in-memory broken-import check before opening the TUI whenever <code>tsconfig.json</code> is detected.',
+          'Before opening the terminal menu, checks in memory for broken imports across your project — without writing any files.',
         capCacheTitle: 'Incremental SHA-1 Cache',
         capCacheDescHtml:
-          'Hashes source files in <code>.gitflow-cache.json</code> to skip unchanged modules, prune deletions, and update <code>reference-graph.json</code>.',
+          'Only re-scans files that actually changed (via <code>.gitflow-cache.json</code>), keeping project maps fast even on large codebases.',
         capSliceTitle: 'Semantic Slicing',
         capSliceDescHtml:
-          'Extract exact AST symbol blocks (<code>path::Symbol</code>) for focused LLM context without loading full files.',
+          'Extracts only the exact function, class, or type you need (<code>path::Symbol</code>), avoiding sending entire files to an AI.',
         capSliceComment: '# Extract specific AST symbol blocks',
-        capDeadTitle: 'Dead Code Analysis',
+        capDeadTitle: 'Dead Code Detector',
         capDeadDescHtml:
-          'Finds exported symbols with zero dependents while automatically excluding framework entry points and your <code>safeList</code>.',
+          'Finds exported functions, types, and components nothing uses — automatically skipping framework routes and your <code>safeList</code>.',
         capDeadComment: '# Output unused exports report'
       },
       config: {
@@ -111,13 +108,13 @@
           'Customize scanned directories, dependency trees, and dead-code exclusions in <code>context.config.json</code>.',
         refTitle: 'Configuration Reference',
         refSymbolDescHtml:
-          'Directories indexed by the SHA-1 incremental AST scanner for <code>symbol-index.json</code> and semantic slicing.',
+          'Folders scanned by GitFlow to index your code and power symbol slicing.',
         refImportDescHtml:
-          'Directories scanned to build the domain-grouped <code>importMap.md</code> catalog.',
+          "Folders scanned to build your project's import catalog (<code>importMap.md</code>).",
         refDepDescHtml:
-          'Entry <code>pages</code> traced recursively up to <code>maxDepth</code> with cycle protection.',
+          'Entry pages (<code>pages</code>) used to trace your dependency tree up to <code>maxDepth</code>.',
         refDeadDescHtml:
-          'Glob patterns, file paths, or exact <code>path::Symbol</code> entries excluded from dead-code reports.'
+          'Folders, files, or symbols (<code>path::Symbol</code>) to exclude from dead-code reports.'
       },
       dev: {
         heading: 'Local Development & Release',
@@ -156,7 +153,7 @@
         titleHtml:
           'TUI Interativa para Git &amp; <span class="gradient-text">Motor AST TypeScript</span>',
         subtitle:
-          'Um fluxo de terminal sem flickering para commits seletivos e gestão de branches — combinado com um motor AST TypeScript incremental para indexação, slicing semântico e auditoria de código morto.'
+          'Uma CLI sem flickering que se adapta automaticamente: TUI universal para Git com commits seletivos e gestão de branches em qualquer repositório, ativando indexação AST TypeScript, slicing e auditorias sempre que tsconfig.json é detectado.'
       },
       carousel: {
         stage1: '1. Branch',
@@ -166,9 +163,6 @@
         ariaGroup: 'Etapas interativas da TUI'
       },
       flow: {
-        heading: 'Como o GitFlow Funciona',
-        subtitle:
-          'Uma CLI que se adapta automaticamente: TUI universal para Git em qualquer repositório, mais inteligência AST TypeScript quando tsconfig.json existe.',
         ariaDiagram: 'Diagrama de fluxo e árvore de decisão do GitFlow',
         nodeRootTitle: 'gitflow',
         nodeRootSub: 'Execute em qualquer repo Git',
@@ -205,7 +199,7 @@
       engine: {
         heading: 'Motor AST & Configuração',
         subtitleHtml:
-          'Ferramentas com TypeScript Compiler API &amp; TypeChecker integradas ao <code>gitflow</code> para indexação rápida, slicing semântico e auditorias de arquitetura.',
+          'Análises automáticas direto no comando <code>gitflow</code> para mapear seu projeto TypeScript, evitar imports quebrados e enviar menos ruído para a IA.',
         subcommandsTitle: 'Subcomandos da CLI',
         colCommand: 'Comando',
         colOutputs: 'Saídas Principais',
@@ -220,17 +214,17 @@
         capGuardTitle: 'Preflight Guard Automático',
         capGuardBadge: 'Sem Escrita em Disco',
         capGuardDescHtml:
-          'Executa uma checagem em memória de imports quebrados antes de abrir a TUI quando <code>tsconfig.json</code> é detectado.',
+          'Antes de abrir o menu no terminal, checa na memória se há algum import quebrado no projeto — sem criar nenhum arquivo.',
         capCacheTitle: 'Cache Incremental SHA-1',
         capCacheDescHtml:
-          'Calcula hashes em <code>.gitflow-cache.json</code> para pular arquivos inalterados, limpar remoções e atualizar <code>reference-graph.json</code>.',
-        capSliceTitle: 'Slicing Semântico',
+          'Só reanalisa os arquivos que realmente mudaram (usando <code>.gitflow-cache.json</code>), mantendo o mapa do projeto rápido mesmo em bases grandes.',
+        capSliceTitle: 'Extração Cirúrgica (Slicing)',
         capSliceDescHtml:
-          'Extrai blocos exatos de símbolos AST (<code>path::Symbol</code>) para contexto de LLMs sem carregar arquivos inteiros.',
+          'Recorta apenas a função, classe ou tipo exato que você precisa (<code>path::Symbol</code>), sem precisar mandar arquivos inteiros para a IA.',
         capSliceComment: '# Extrair blocos específicos de símbolos AST',
-        capDeadTitle: 'Análise de Código Morto',
+        capDeadTitle: 'Detector de Código Morto',
         capDeadDescHtml:
-          'Detecta símbolos exportados sem dependentes, ignorando automaticamente entry points de frameworks e sua <code>safeList</code>.',
+          'Encontra funções, tipos e componentes exportados que ninguém usa no projeto — ignorando rotas e exceções da sua <code>safeList</code>.',
         capDeadComment: '# Gerar relatório de exports não utilizados'
       },
       config: {
@@ -239,13 +233,13 @@
           'Personalize diretórios escaneados, árvores de dependências e exclusões de código morto em <code>context.config.json</code>.',
         refTitle: 'Referência de Configuração',
         refSymbolDescHtml:
-          'Diretórios indexados pelo scanner AST incremental SHA-1 para <code>symbol-index.json</code> e slicing semântico.',
+          'Pastas que o GitFlow varre para mapear seu código e alimentar o recorte de funções.',
         refImportDescHtml:
-          'Diretórios escaneados para construir o catálogo <code>importMap.md</code> agrupado por domínio.',
+          'Pastas analisadas para montar o catálogo de importações (<code>importMap.md</code>).',
         refDepDescHtml:
-          'Páginas de entrada (<code>pages</code>) rastreadas recursivamente até <code>maxDepth</code> com proteção contra ciclos.',
+          'Páginas iniciais (<code>pages</code>) usadas para traçar a árvore de dependências até o limite <code>maxDepth</code>.',
         refDeadDescHtml:
-          'Padrões glob, caminhos de arquivo ou entradas exatas <code>path::Symbol</code> excluídas dos relatórios.'
+          'Pastas, arquivos ou símbolos (<code>path::Symbol</code>) que não devem aparecer no alerta de código morto.'
       },
       dev: {
         heading: 'Desenvolvimento Local & Release',
@@ -284,7 +278,7 @@
         titleHtml:
           'TUI Interactiva de Git y <span class="gradient-text">Motor AST TypeScript</span>',
         subtitle:
-          'Un flujo de terminal sin parpadeo para commits selectivos y gestión de ramas — junto a un motor AST TypeScript incremental para indexado de símbolos, slicing semántico y auditoría de código muerto.'
+          'Una CLI sin parpadeo que se adapta automáticamente: TUI universal de Git para commits selectivos y gestión de ramas en cualquier repositorio, activando indexado AST TypeScript, slicing y auditorías cuando se detecta tsconfig.json.'
       },
       carousel: {
         stage1: '1. Rama',
@@ -294,9 +288,6 @@
         ariaGroup: 'Etapas interactivas de la TUI'
       },
       flow: {
-        heading: 'Cómo Funciona GitFlow',
-        subtitle:
-          'Una CLI que se adapta automáticamente: TUI universal de Git en cualquier repositorio, más inteligencia AST TypeScript cuando existe tsconfig.json.',
         ariaDiagram: 'Diagrama de flujo y árbol de decisión de GitFlow',
         nodeRootTitle: 'gitflow',
         nodeRootSub: 'Ejecuta en cualquier repo Git',
@@ -333,7 +324,7 @@
       engine: {
         heading: 'Motor AST y Configuración',
         subtitleHtml:
-          'Herramientas con TypeScript Compiler API y TypeChecker integradas en <code>gitflow</code> para indexado rápido, slicing semántico y auditorías de arquitectura.',
+          'Análisis automáticos dentro de <code>gitflow</code> para mapear tu proyecto TypeScript, evitar imports rotos y enviar contexto limpio a la IA.',
         subcommandsTitle: 'Subcomandos CLI',
         colCommand: 'Comando',
         colOutputs: 'Salidas Principales',
@@ -348,17 +339,17 @@
         capGuardTitle: 'Preflight Guard Automático',
         capGuardBadge: 'Sin Escritura en Disco',
         capGuardDescHtml:
-          'Ejecuta una revisión en memoria de imports rotos antes de abrir la TUI cuando se detecta <code>tsconfig.json</code>.',
+          'Antes de abrir el menú en la terminal, revisa en memoria si hay imports rotos en el proyecto — sin crear archivos.',
         capCacheTitle: 'Caché Incremental SHA-1',
         capCacheDescHtml:
-          'Calcula hashes en <code>.gitflow-cache.json</code> para omitir archivos sin cambios, limpiar borrados y actualizar <code>reference-graph.json</code>.',
-        capSliceTitle: 'Slicing Semántico',
+          'Solo reanaliza los archivos que cambiaron (vía <code>.gitflow-cache.json</code>), manteniendo el mapa del proyecto rápido incluso en repos grandes.',
+        capSliceTitle: 'Extracción Quirúrgica (Slicing)',
         capSliceDescHtml:
-          'Extrae bloques exactos de símbolos AST (<code>path::Symbol</code>) para contexto de LLMs sin cargar archivos completos.',
+          'Extrae solo la función, clase o tipo exacto que necesitas (<code>path::Symbol</code>), evitando enviar archivos enteros a la IA.',
         capSliceComment: '# Extraer bloques específicos de símbolos AST',
-        capDeadTitle: 'Análisis de Código Muerto',
+        capDeadTitle: 'Detector de Código Muerto',
         capDeadDescHtml:
-          'Detecta símbolos exportados sin dependientes, excluyendo automáticamente puntos de entrada de frameworks y tu <code>safeList</code>.',
+          'Detecta funciones, tipos y componentes exportados sin uso — ignorando rutas de frameworks y tu <code>safeList</code>.',
         capDeadComment: '# Generar reporte de exports sin uso'
       },
       config: {
@@ -367,13 +358,13 @@
           'Personaliza directorios escaneados, árboles de dependencias y exclusiones de código muerto en <code>context.config.json</code>.',
         refTitle: 'Referencia de Configuración',
         refSymbolDescHtml:
-          'Directorios indexados por el escáner AST incremental SHA-1 para <code>symbol-index.json</code> y slicing semántico.',
+          'Carpetas que GitFlow escanea para indexar tu código y habilitar el recorte de símbolos.',
         refImportDescHtml:
-          'Directorios escaneados para construir el catálogo <code>importMap.md</code> agrupado por dominio.',
+          'Carpetas escaneadas para generar el catálogo de imports (<code>importMap.md</code>).',
         refDepDescHtml:
-          'Páginas de entrada (<code>pages</code>) trazadas recursivamente hasta <code>maxDepth</code> con protección contra ciclos.',
+          'Páginas iniciales (<code>pages</code>) para trazar el árbol de dependencias hasta <code>maxDepth</code>.',
         refDeadDescHtml:
-          'Patrones glob, rutas de archivo o entradas exactas <code>path::Symbol</code> excluidas de los reportes.'
+          'Carpetas, archivos o símbolos (<code>path::Symbol</code>) excluidos de los reportes de código muerto.'
       },
       dev: {
         heading: 'Desarrollo Local y Release',

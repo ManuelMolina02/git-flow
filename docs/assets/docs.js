@@ -286,7 +286,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.copy-btn');
+    var btn = e.target.closest('.copy-btn, .dev-chip[data-copy]');
     if (!btn) return;
 
     var text = btn.getAttribute('data-copy');
@@ -297,13 +297,17 @@
     }
     if (!text) return;
 
+    var labelEl = btn.classList.contains('dev-chip')
+      ? btn.querySelector('.dev-copy-hint')
+      : btn;
+
     copyTextToClipboard(text.trim()).then(function () {
-      btn.textContent = t('ui.copied') || 'Copied ✓';
+      if (labelEl) labelEl.textContent = t('ui.copied') || 'Copied ✓';
       btn.classList.add('is-copied');
 
       clearTimeout(btn._copyTimer);
       btn._copyTimer = setTimeout(function () {
-        btn.textContent = t('ui.copy') || 'Copy';
+        if (labelEl) labelEl.textContent = t('ui.copy') || 'Copy';
         btn.classList.remove('is-copied');
       }, 1800);
     });

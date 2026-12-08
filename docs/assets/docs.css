@@ -405,6 +405,7 @@ pre {
 
 .section-block {
   margin-top: 2.65rem;
+  margin-bottom: 2.65rem;
 }
 
 .section-block:first-child {
@@ -625,6 +626,10 @@ pre {
    Visual Workflow & Decision Tree Diagram
    ========================================================================== */
 
+.diagram-section {
+  margin-top: 0;
+}
+
 .diagram-card {
   background: linear-gradient(180deg, rgba(14, 21, 37, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
   border: 1px solid var(--border-strong);
@@ -646,15 +651,24 @@ pre {
    ========================================================================== */
 
 .quickstart-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  flex-wrap: wrap;
   margin-bottom: 1.25rem;
+}
+
+.quickstart-header-copy {
+  min-width: 0;
 }
 
 .req-badges {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.85rem;
+  gap: 0.45rem;
+  margin-top: 0;
 }
 
 .req-badge {
@@ -664,7 +678,7 @@ pre {
   padding: 0.28rem 0.65rem;
   border-radius: var(--radius-pill);
   background: rgba(148, 163, 184, 0.06);
-  border: 1px solid var(--border);
+  border: 1px solid #1e293b;
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -685,54 +699,53 @@ pre {
   width: 100%;
   max-width: var(--max-width);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1rem;
   align-items: stretch;
 }
 
 .quickstart-col-left {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
+  height: 100%;
   min-width: 0;
 }
 
 .quickstart-col-right {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-width: 0;
 }
 
-.quickstart-card {
+.code-block.quickstart-code-card {
   flex: 1;
   display: flex;
   flex-direction: column;
+  margin: 0;
+  background: var(--bg-code);
+  border-color: #1e293b;
 }
 
-.quickstart-card .code-block {
+.code-block.quickstart-code-card .code-header {
+  border-bottom-color: #1e293b;
+}
+
+.code-block.quickstart-code-card pre {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  margin-top: 0;
 }
 
-.quickstart-card .code-block pre {
-  flex: 1;
-}
-
-.subcommands-card {
+.table-wrap.subcommands-table-wrap {
   height: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-.subcommands-table-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  margin: 0;
   overflow-x: hidden;
   background: var(--bg-code);
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-md);
 }
 
 .subcommands-table {
@@ -742,24 +755,37 @@ pre {
   border-collapse: collapse;
 }
 
+.subcommands-table thead {
+  background: rgba(148, 163, 184, 0.05);
+  border-bottom: 1px solid #1e293b;
+}
+
 .subcommands-table th:first-child,
 .subcommands-table td.cmd-cell {
-  width: 55%;
+  width: 50%;
 }
 
 .subcommands-table th:last-child,
 .subcommands-table td.outputs-cell {
-  width: 45%;
+  width: 50%;
 }
 
 .subcommands-table th {
-  padding: 0.65rem 0.85rem;
+  padding: 0.56rem 0.85rem;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .subcommands-table td {
   padding: 0.72rem 0.85rem;
-  vertical-align: top;
+  border-top: 1px solid #1e293b;
+  vertical-align: middle;
+}
+
+.subcommands-table tbody tr:hover {
+  background: rgba(148, 163, 184, 0.035);
 }
 
 .cmd-cell .cmd-pill {
@@ -783,7 +809,7 @@ pre {
 }
 
 .cmd-desc code {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -797,12 +823,10 @@ pre {
 }
 
 .output-pills code {
-  font-size: 0.74rem;
+  font-size: 0.71rem;
   line-height: 1.35;
-  padding: 0.16rem 0.44rem;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  padding: 0.16rem 0.42rem;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -1117,23 +1141,28 @@ tbody tr:hover {
    Organic Development & Release Strip
    ========================================================================== */
 
+.dev-section {
+  margin-top: 2.25rem;
+}
+
 .dev-strip {
-  background: rgba(14, 21, 37, 0.65);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.2rem;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 1.45rem 0 0;
 }
 
 .dev-strip-header {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.9rem;
 }
 
 .dev-strip-items {
@@ -1143,13 +1172,58 @@ tbody tr:hover {
 }
 
 .dev-chip {
-  background: var(--bg-code);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.62rem 0.78rem;
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  background: rgba(11, 17, 30, 0.72);
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-md);
+  padding: 0.72rem 0.88rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.dev-chip:hover {
+  background: rgba(14, 21, 37, 0.95);
+  border-color: var(--border-emerald);
+  transform: translateY(-1px);
+}
+
+.dev-chip:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.dev-chip.is-copied {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.dev-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.dev-chip-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.dev-prompt {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  user-select: none;
 }
 
 .dev-chip code {
@@ -1159,11 +1233,34 @@ tbody tr:hover {
   color: var(--emerald-bright);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.dev-chip span {
+.dev-copy-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  opacity: 0;
+  transition: opacity var(--transition), color var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dev-chip:hover .dev-copy-hint,
+.dev-chip:focus-visible .dev-copy-hint,
+.dev-chip.is-copied .dev-copy-hint {
+  opacity: 1;
+}
+
+.dev-chip.is-copied .dev-copy-hint {
+  color: var(--emerald-bright);
+}
+
+.dev-chip-desc {
   font-size: 0.78rem;
   color: var(--text-muted);
+  line-height: 1.4;
 }
 
 /* ==========================================================================
@@ -1245,6 +1342,14 @@ tbody tr:hover {
 
   .card-title {
     flex-wrap: wrap;
+  }
+
+  .table-wrap.subcommands-table-wrap {
+    overflow-x: auto;
+  }
+
+  .subcommands-table {
+    table-layout: auto;
   }
 
   .subcommands-table th,

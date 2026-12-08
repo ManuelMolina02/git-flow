@@ -81,25 +81,14 @@
         <h1 data-i18n-html="hero.titleHtml">Interactive Git TUI &amp; <span class="gradient-text">TypeScript AST
             Engine</span></h1>
         <p data-i18n="hero.subtitle">
-          A zero-flicker terminal workflow for selective commits and branch orchestration — paired with an incremental
-          TypeScript AST engine for symbol indexing, semantic slicing, and dead code audits.
+          One zero-flicker CLI that adapts automatically: a universal Git TUI for selective commits and branch
+          orchestration in any repo, unlocking TypeScript AST indexing, slicing, and audits whenever tsconfig.json is
+          detected.
         </p>
       </div>
 
-
-      <!-- 3. Visual Workflow & Decision Tree Diagram -->
-      <div class="section-block">
-        <div class="section-header">
-          <h2>
-
-            <span data-i18n="flow.heading">How GitFlow Works</span>
-          </h2>
-          <p data-i18n="flow.subtitle">
-            One CLI that adapts automatically: universal Git TUI in any repository, plus TypeScript AST intelligence
-            when tsconfig.json is present.
-          </p>
-        </div>
-
+      <!-- 2. Visual Workflow & Decision Tree Diagram -->
+      <div class="section-block diagram-section">
         <div class="diagram-card">
           <svg class="workflow-svg" viewBox="0 0 960 356" role="img"
             aria-label="GitFlow workflow and decision tree diagram" data-i18n-aria="flow.ariaDiagram"
@@ -149,7 +138,7 @@
             <g class="svg-node">
               <rect x="292" y="24" width="652" height="104" rx="12" fill="url(#grad-emerald)" stroke="#10b981"
                 stroke-width="1.5" />
-              <text x="314" y="68" fill="#f8fafc" font-family="var(--font-sans)" font-size="16" font-weight="700"
+              <text x="314" y="69" fill="#f8fafc" font-family="var(--font-sans)" font-size="16" font-weight="700"
                 data-i18n="flow.nodeTuiTitle">Interactive Git TUI</text>
               <text x="314" y="95" fill="#34d399" font-family="var(--font-mono)" font-size="13" font-weight="600"
                 data-i18n="flow.nodeTuiSteps">Branch → Select → Commit → Push → Sync</text>
@@ -186,21 +175,19 @@
             <g class="svg-node">
               <rect x="600" y="252" width="344" height="88" rx="12" fill="url(#grad-cyan)" stroke="#22d3ee"
                 stroke-width="1.4" />
-              <text x="620" y="273" fill="#22d3ee" font-family="var(--font-mono)" font-size="10" font-weight="700"
-                letter-spacing="1" data-i18n="flow.nodeAstBadge">OPTIONAL AST ENGINE</text>
-              <text x="620" y="294" fill="#f8fafc" font-family="var(--font-sans)" font-size="14.5" font-weight="700"
+              <text x="620" y="283" fill="#f8fafc" font-family="var(--font-sans)" font-size="14.5" font-weight="700"
                 data-i18n="flow.nodeAstTitle">Context, Slicing &amp; Audits</text>
-              <text x="620" y="315" fill="#34d399" font-family="var(--font-mono)" font-size="11.5" font-weight="600"
+              <text x="620" y="302" fill="#34d399" font-family="var(--font-mono)" font-size="11.5" font-weight="600"
                 data-i18n="flow.nodeAstFlow1">init → context → --slice</text>
-              <text x="620" y="331" fill="#94a3b8" font-family="var(--font-mono)" font-size="11.2"
+              <text x="620" y="319" fill="#94a3b8" font-family="var(--font-mono)" font-size="11.2"
                 data-i18n="flow.nodeAstFlow2">audit --analyze-dead-code · recover</text>
             </g>
           </svg>
         </div>
       </div>
 
-      <!-- 2. Step-by-Step Interactive TUI Carousel -->
-      <div class="simulator-section">
+      <!-- 3. Step-by-Step Interactive TUI Carousel -->
+      <div class="section-block simulator-section">
         <div class="carousel-controls">
           <button type="button" class="carousel-nav-btn" data-carousel-dir="-1" aria-label="Previous stage"
             data-i18n-aria="ui.prevStage">
@@ -314,10 +301,20 @@ Selected: <span class="t-emerald">4 / 12</span>
       <!-- 4. Quick Start: 2-Column Install & CLI Subcommands -->
       <div class="section-block">
         <div class="section-header quickstart-header">
-          <h2 data-i18n="quickStart.heading">Quick Start</h2>
-          <p data-i18n-html="quickStart.installDesc">
-            Installs the <code>gitflow</code> CLI globally with the compiled AST engine included.
-          </p>
+          <div class="quickstart-header-copy">
+            <h2>
+              <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span data-i18n="quickStart.installTitle">Install &amp; Launch</span>
+            </h2>
+            <p data-i18n-html="quickStart.installDesc">
+              Installs the <code>gitflow</code> CLI globally with the compiled AST engine included.
+            </p>
+          </div>
+
           <div class="req-badges" role="list" aria-label="Requirements" data-i18n-aria="quickStart.reqLabel">
             <span class="req-badge" role="listitem">
               <svg class="req-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -361,148 +358,105 @@ Selected: <span class="t-emerald">4 / 12</span>
         <div class="quickstart-grid">
           <!-- Left Column: Card 1 (Install & Launch) + Card 2 (AST Context) -->
           <div class="quickstart-col-left">
-            <article class="card card-emerald quickstart-card">
-              <h3 class="card-title">
-                <span class="card-title-main">
-                  <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="4 17 10 11 4 5"></polyline>
-                    <line x1="12" y1="19" x2="20" y2="19"></line>
-                  </svg>
-                  <span data-i18n="quickStart.installTitle">Install &amp; Launch</span>
-                </span>
-                <span class="tag tag-emerald" data-i18n="quickStart.installBadge">Universal</span>
-              </h3>
-              <div class="code-block">
-                <div class="code-header">
-                  <span>bash</span>
-                  <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
-                </div>
-                <pre><code><span class="syn-comment" data-i18n="quickStart.installComment1"># Install globally via npm</span>
+            <div class="code-block quickstart-code-card">
+              <div class="code-header">
+                <span>bash</span>
+                <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
+              </div>
+              <pre><code><span class="syn-comment" data-i18n="quickStart.installComment1"># Install globally via npm</span>
 <span class="syn-cmd">npm</span> install <span class="syn-flag">-g</span> @manuel.molinaa/git-flow-cli
 
 <span class="syn-comment" data-i18n="quickStart.installComment2"># Launch interactive TUI in any repo</span>
 <span class="syn-cmd">gitflow</span></code></pre>
-              </div>
-            </article>
+            </div>
 
-            <article class="card card-cyan quickstart-card">
-              <h3 class="card-title">
-                <span class="card-title-main">
-                  <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                  </svg>
-                  <span data-i18n="quickStart.astTitle">Optional AST Context</span>
-                </span>
-                <span class="tag tag-cyan" data-i18n="quickStart.astBadge">TS / JS</span>
-              </h3>
-              <div class="code-block">
-                <div class="code-header">
-                  <span>bash</span>
-                  <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
-                </div>
-                <pre><code><span class="syn-comment" data-i18n="quickStart.astComment1"># Generate context.config.json</span>
+            <div class="code-block quickstart-code-card">
+              <div class="code-header">
+                <span>bash</span>
+                <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
+              </div>
+              <pre><code><span class="syn-comment" data-i18n="quickStart.astComment1"># Generate context.config.json</span>
 <span class="syn-cmd">gitflow</span> init
 <span class="syn-comment" data-i18n="quickStart.astComment2"># Build symbol index &amp; reference graph</span>
 <span class="syn-cmd">gitflow</span> context
 <span class="syn-comment" data-i18n="quickStart.astComment3"># Run broken-import &amp; dead-code audit</span>
 <span class="syn-cmd">gitflow</span> audit <span class="syn-flag">--analyze-dead-code</span></code></pre>
-              </div>
-            </article>
+            </div>
           </div>
 
           <!-- Right Column: Card 3 (Compacted 2-Column CLI Subcommands) -->
           <div class="quickstart-col-right">
-            <article class="card subcommands-card">
-              <h3 class="card-title">
-                <span class="card-title-main">
-                  <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                    <rect x="9" y="9" width="6" height="6"></rect>
-                    <line x1="9" y1="1" x2="9" y2="4"></line>
-                    <line x1="15" y1="1" x2="15" y2="4"></line>
-                    <line x1="9" y1="20" x2="9" y2="23"></line>
-                    <line x1="15" y1="20" x2="15" y2="23"></line>
-                    <line x1="20" y1="9" x2="23" y2="9"></line>
-                    <line x1="20" y1="14" x2="23" y2="14"></line>
-                    <line x1="1" y1="9" x2="4" y2="9"></line>
-                    <line x1="1" y1="14" x2="4" y2="14"></line>
-                  </svg>
-                  <span data-i18n="engine.subcommandsTitle">CLI Subcommands</span>
-                </span>
-              </h3>
-              <div class="table-wrap subcommands-table-wrap">
-                <table class="subcommands-table">
-                  <thead>
-                    <tr>
-                      <th data-i18n="engine.colCommand">Command</th>
-                      <th data-i18n="engine.colOutputs">Primary Outputs</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="cmd-cell">
-                        <code class="cmd-pill">gitflow init</code>
-                        <p class="cmd-desc" data-i18n-html="engine.cmdInitPurposeHtml">Generates a clean
-                          <code>context.config.json</code> template in the project root</p>
-                      </td>
-                      <td class="outputs-cell">
-                        <div class="output-pills">
-                          <code>context.config.json</code>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="cmd-cell">
-                        <code class="cmd-pill">gitflow context</code>
-                        <p class="cmd-desc" data-i18n-html="engine.cmdContextPurposeHtml">Runs the incremental symbol
-                          index, reference graph, import maps, and audit orchestrator</p>
-                      </td>
-                      <td class="outputs-cell">
-                        <div class="output-pills">
-                          <code>docs/mapping/</code>
-                          <code>docs/architecture/</code>
-                          <code>docs/reports/</code>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="cmd-cell">
-                        <code class="cmd-pill">gitflow audit</code>
-                        <p class="cmd-desc" data-i18n-html="engine.cmdAuditPurposeHtml">Runs AST/TypeChecker
-                          broken-import diagnostics (and optional dead-code check)</p>
-                      </td>
-                      <td class="outputs-cell">
-                        <div class="output-pills">
-                          <code>docs/reports/broken-imports.*</code>
-                          <code>recovery-plan.md</code>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="cmd-cell">
-                        <code class="cmd-pill">gitflow recover</code>
-                        <p class="cmd-desc" data-i18n-html="engine.cmdRecoverPurposeHtml">Searches
-                          <code>git log -G</code> for lost exported symbols and extracts AST declarations</p>
-                      </td>
-                      <td class="outputs-cell">
-                        <div class="output-pills">
-                          <code>docs/reports/recovery/&lt;Symbol&gt;.ts</code>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
+            <div class="table-wrap subcommands-table-wrap">
+              <table class="subcommands-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="engine.colCommand">Command</th>
+                    <th data-i18n="engine.colOutputs">Primary Outputs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cmd-cell">
+                      <code class="cmd-pill">gitflow init</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdInitPurposeHtml">Generates a clean
+                        <code>context.config.json</code> template in the project root
+                      </p>
+                    </td>
+                    <td class="outputs-cell">
+                      <div class="output-pills">
+                        <code>context.config.json</code>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="cmd-cell">
+                      <code class="cmd-pill">gitflow context</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdContextPurposeHtml">Runs the incremental symbol
+                        index, reference graph, import maps, and audit orchestrator</p>
+                    </td>
+                    <td class="outputs-cell">
+                      <div class="output-pills">
+                        <code>docs/mapping/</code>
+                        <code>docs/architecture/</code>
+                        <code>docs/reports/</code>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="cmd-cell">
+                      <code class="cmd-pill">gitflow audit</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdAuditPurposeHtml">Runs AST/TypeChecker
+                        broken-import diagnostics (and optional dead-code check)</p>
+                    </td>
+                    <td class="outputs-cell">
+                      <div class="output-pills">
+                        <code>docs/reports/broken-imports.*</code>
+                        <code>recovery-plan.md</code>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="cmd-cell">
+                      <code class="cmd-pill">gitflow recover</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdRecoverPurposeHtml">Searches
+                        <code>git log -G</code> for lost exported symbols and extracts AST declarations
+                      </p>
+                    </td>
+                    <td class="outputs-cell">
+                      <div class="output-pills">
+                        <code>docs/reports/recovery/&lt;Symbol&gt;.ts</code>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. Organic Development & Release Strip -->
-      <div class="section-block">
+      <!-- 5. Refined Local Development & Release Strip -->
+      <div class="section-block dev-section">
         <div class="dev-strip">
           <div class="dev-strip-header">
             <svg class="icon-svg icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
@@ -513,27 +467,37 @@ Selected: <span class="t-emerald">4 / 12</span>
             <span data-i18n="dev.heading">Local Development &amp; Release</span>
           </div>
           <div class="dev-strip-items">
-            <div class="dev-chip">
-              <code>npm run build</code>
-              <span data-i18n="dev.buildDesc">Compile TS engine</span>
-            </div>
-            <div class="dev-chip">
-              <code>npm run check</code>
-              <span data-i18n="dev.checkDesc">Validate Bash syntax</span>
-            </div>
-            <div class="dev-chip">
-              <code>npm test</code>
-              <span data-i18n="dev.testDesc">Run TUI smoke suite</span>
-            </div>
-            <div class="dev-chip">
-              <code>npm run release</code>
-              <span data-i18n="dev.releaseDesc">Check, bump &amp; publish</span>
-            </div>
+            <button type="button" class="dev-chip" data-copy="npm run build">
+              <span class="dev-chip-top">
+                <span class="dev-chip-cmd"><span class="dev-prompt" aria-hidden="true">$</span><code>npm run build</code></span>
+                <span class="dev-copy-hint" data-i18n="ui.copy">Copy</span>
+              </span>
+              <span class="dev-chip-desc" data-i18n="dev.buildDesc">Compile TS engine</span>
+            </button>
+            <button type="button" class="dev-chip" data-copy="npm run check">
+              <span class="dev-chip-top">
+                <span class="dev-chip-cmd"><span class="dev-prompt" aria-hidden="true">$</span><code>npm run check</code></span>
+                <span class="dev-copy-hint" data-i18n="ui.copy">Copy</span>
+              </span>
+              <span class="dev-chip-desc" data-i18n="dev.checkDesc">Validate Bash syntax</span>
+            </button>
+            <button type="button" class="dev-chip" data-copy="npm test">
+              <span class="dev-chip-top">
+                <span class="dev-chip-cmd"><span class="dev-prompt" aria-hidden="true">$</span><code>npm test</code></span>
+                <span class="dev-copy-hint" data-i18n="ui.copy">Copy</span>
+              </span>
+              <span class="dev-chip-desc" data-i18n="dev.testDesc">Run TUI smoke suite</span>
+            </button>
+            <button type="button" class="dev-chip" data-copy="npm run release">
+              <span class="dev-chip-top">
+                <span class="dev-chip-cmd"><span class="dev-prompt" aria-hidden="true">$</span><code>npm run release</code></span>
+                <span class="dev-copy-hint" data-i18n="ui.copy">Copy</span>
+              </span>
+              <span class="dev-chip-desc" data-i18n="dev.releaseDesc">Check, bump &amp; publish</span>
+            </button>
           </div>
         </div>
       </div>
-
-
 
     </section>
 
@@ -545,24 +509,12 @@ Selected: <span class="t-emerald">4 / 12</span>
       hidden>
       <div class="section-header">
         <h2>
-          <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-            <rect x="9" y="9" width="6" height="6"></rect>
-            <line x1="9" y1="1" x2="9" y2="4"></line>
-            <line x1="15" y1="1" x2="15" y2="4"></line>
-            <line x1="9" y1="20" x2="9" y2="23"></line>
-            <line x1="15" y1="20" x2="15" y2="23"></line>
-            <line x1="20" y1="9" x2="23" y2="9"></line>
-            <line x1="20" y1="14" x2="23" y2="14"></line>
-            <line x1="1" y1="9" x2="4" y2="9"></line>
-            <line x1="1" y1="14" x2="4" y2="14"></line>
-          </svg>
+
           <span data-i18n="engine.heading">AST Engine &amp; Configuration</span>
         </h2>
         <p data-i18n-html="engine.subtitleHtml">
-          TypeScript Compiler API &amp; TypeChecker tooling built directly into <code>gitflow</code> for fast indexing,
-          semantic slicing, and architectural audits.
+          Built-in analysis inside <code>gitflow</code> to map your TypeScript project, catch broken imports, and send
+          cleaner context to AI.
         </p>
       </div>
 
@@ -571,24 +523,16 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card card-emerald">
           <h3 class="card-title">
             <span class="card-title-main">
-              <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
+
               <span data-i18n="engine.capGuardTitle">Automatic Preflight Guard</span>
             </span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capGuardDescHtml">
-            Runs an in-memory broken-import check before opening the TUI whenever <code>tsconfig.json</code> is
-            detected.
+            Before opening the terminal menu, checks in memory for broken imports across your project — without writing
+            any files.
           </p>
           <div class="callout callout-amber">
-            <svg class="icon-svg icon-amber callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
+
             <code>2 broken import(s) in 1 module(s) — run 'gitflow audit'</code>
           </div>
         </article>
@@ -596,16 +540,13 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card card-cyan">
           <h3 class="card-title">
             <span class="card-title-main">
-              <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
+
               <span data-i18n="engine.capCacheTitle">Incremental SHA-1 Cache</span>
             </span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capCacheDescHtml">
-            Hashes source files in <code>.gitflow-cache.json</code> to skip unchanged modules, prune deletions, and
-            update <code>reference-graph.json</code>.
+            Only re-scans files that actually changed (via <code>.gitflow-cache.json</code>), keeping project maps fast
+            even on large codebases.
           </p>
           <div class="artifact-pill-row">
             <code>docs/mapping/symbol-index.json</code>
@@ -616,17 +557,13 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card">
           <h3 class="card-title">
             <span class="card-title-main">
-              <svg class="icon-svg icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="16 18 22 12 16 6"></polyline>
-                <polyline points="8 6 2 12 8 18"></polyline>
-              </svg>
+
               <span data-i18n="engine.capSliceTitle">Semantic Slicing</span>
             </span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capSliceDescHtml">
-            Extract exact AST symbol blocks (<code>path::Symbol</code>) for focused LLM context without loading full
-            files.
+            Extracts only the exact function, class, or type you need (<code>path::Symbol</code>), avoiding sending
+            entire files to an AI.
           </p>
           <div class="code-block">
             <div class="code-header overflow-hidden">
@@ -642,16 +579,13 @@ Selected: <span class="t-emerald">4 / 12</span>
         <article class="card">
           <h3 class="card-title">
             <span class="card-title-main">
-              <svg class="icon-svg icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-              </svg>
-              <span data-i18n="engine.capDeadTitle">Dead Code Analysis</span>
+
+              <span data-i18n="engine.capDeadTitle">Dead Code Detector</span>
             </span>
           </h3>
           <p class="card-desc" data-i18n-html="engine.capDeadDescHtml">
-            Finds exported symbols with zero dependents while automatically excluding framework entry points and your
-            <code>safeList</code>.
+            Finds exported functions, types, and components nothing uses — automatically skipping framework routes and
+            your <code>safeList</code>.
           </p>
           <div class="code-block">
             <div class="code-header">
@@ -668,13 +602,7 @@ Selected: <span class="t-emerald">4 / 12</span>
       <div class="section-block">
         <div class="section-header">
           <h2>
-            <svg class="icon-svg icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-              </path>
-            </svg>
+
             <span data-i18n="config.heading">Configuration</span>
           </h2>
           <p data-i18n-html="config.subtitleHtml">
@@ -719,25 +647,23 @@ Selected: <span class="t-emerald">4 / 12</span>
             <div class="annotation-list">
               <div class="annotation-item">
                 <h4>symbolIndex.scanDirs</h4>
-                <p data-i18n-html="config.refSymbolDescHtml">Directories indexed by the SHA-1 incremental AST scanner
-                  for <code>symbol-index.json</code> and semantic slicing.</p>
+                <p data-i18n-html="config.refSymbolDescHtml">Folders scanned by GitFlow to index your code and power
+                  symbol slicing.</p>
               </div>
               <div class="annotation-item">
                 <h4>importMap.scanDirs</h4>
-                <p data-i18n-html="config.refImportDescHtml">Directories scanned to build the domain-grouped
-                  <code>importMap.md</code> catalog.
-                </p>
+                <p data-i18n-html="config.refImportDescHtml">Folders scanned to build your project's import catalog
+                  (<code>importMap.md</code>).</p>
               </div>
               <div class="annotation-item">
                 <h4>dependencyTree.*</h4>
-                <p data-i18n-html="config.refDepDescHtml">Entry <code>pages</code> traced recursively up to
-                  <code>maxDepth</code> with cycle protection.
-                </p>
+                <p data-i18n-html="config.refDepDescHtml">Entry pages (<code>pages</code>) used to trace your
+                  dependency tree up to <code>maxDepth</code>.</p>
               </div>
               <div class="annotation-item">
                 <h4>deadCode.ignorePatterns &amp; safeList</h4>
-                <p data-i18n-html="config.refDeadDescHtml">Glob patterns, file paths, or exact <code>path::Symbol</code>
-                  entries excluded from dead-code reports.</p>
+                <p data-i18n-html="config.refDeadDescHtml">Folders, files, or symbols (<code>path::Symbol</code>) to
+                  exclude from dead-code reports.</p>
               </div>
             </div>
           </div>
