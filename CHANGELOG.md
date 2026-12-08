@@ -6,7 +6,7 @@ All notable changes to GitFlow will be documented in this file.
 
 ### Added
 
-- Official launch of the unscoped `gitflow-cli` NPM package (`gitflow` command, entrypoint `bin/git-flow`).
+- Official launch of the unscoped `gitflow-engine` NPM package (`gitflow` command, entrypoint `bin/git-flow`).
 - Zero-flicker interactive Bash + ANSI TUI with full-screen diff preview, search, status filters, and progressive session summaries.
 - TypeScript AST Context & Audit Engine (`gitflow init`, `gitflow context`, `gitflow audit`, `gitflow recover`) with incremental SHA-1 symbol indexing, semantic slicing, reference graphs, and dead-code analysis.
 

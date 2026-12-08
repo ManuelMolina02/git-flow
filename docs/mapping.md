@@ -1,6 +1,6 @@
 # Mapping
 
-Indexação da estrutura atual do projeto **GitFlow** (`gitflow-cli`), com a responsabilidade principal de cada pasta e arquivo.
+Indexação da estrutura atual do projeto **GitFlow** (`gitflow-engine`), com a responsabilidade principal de cada pasta e arquivo.
 
 # bin
 
@@ -93,11 +93,11 @@ Driver ConPTY utilizado pelos testes caixa-preta para automatizar a interação 
 
 ## `package.json`
 
-Metadados e configuração de distribuição npm do pacote `gitflow-cli`, expondo o binário `gitflow` (`./bin/git-flow`) e scripts de build, check, testes e release.
+Metadados e configuração de distribuição npm do pacote `gitflow-engine`, expondo o binário `gitflow` (`./bin/git-flow`) e scripts de build, check, testes e release.
 
 ## `README.md`
 
-Documentação principal de instalação e uso do `gitflow-cli` e link para a documentação interativa em `docs/`.
+Documentação principal de instalação e uso do `gitflow-engine` e link para a documentação interativa em `docs/`.
 
 ## `CHANGELOG.md`
 

@@ -1,5 +1,5 @@
 {
-    "name": "gitflow-cli",
+    "name": "gitflow-engine",
     "version": "1.0.0",
     "description": "GitFlow — Interactive Git workflow manager for branch, commit, push and integration workflows.",
     "license": "MIT",
