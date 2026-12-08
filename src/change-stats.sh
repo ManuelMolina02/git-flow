@@ -7,23 +7,6 @@ CHANGE_DISTRIBUTION_WIDTH=0
 CHANGE_STATUS_SUMMARY_LINE=''
 
 # ---------- Change distribution ----------
-repeat_char_into() {
-    local -n out_var=$1
-    local char="$2"
-    local count="$3"
-    local i
-    out_var=''
-    for ((i = 0; i < count; i++)); do
-        out_var+="$char"
-    done
-}
-
-repeat_char() {
-    local output=''
-    repeat_char_into output "$1" "$2"
-    printf '%s' "$output"
-}
-
 # Format one status count token, preserving exact "<LABEL> <COUNT>" plain text.
 format_status_count_into() {
     local -n __fsc_out=$1
@@ -287,11 +270,11 @@ build_change_distribution_cache() {
             (( segment_widths[j] > 0 )) || continue
             label="${segment_labels[$j]}"
             ui_status_color_into color "$label"
-            repeat_char_into seg_str "$ICON_BAR_FULL" "${segment_widths[$j]}"
+            ui_repeat_into seg_str "$ICON_BAR_FULL" "${segment_widths[$j]}"
             row_content+="${color}${seg_str}"
         done
 
-        repeat_char_into empty_str "$ICON_BAR_EMPTY" "$empty"
+        ui_repeat_into empty_str "$ICON_BAR_EMPTY" "$empty"
         if (( count == 1 )); then
             unit='file '
         else
@@ -314,11 +297,4 @@ build_change_distribution_cache() {
     CHANGE_DISTRIBUTION_CACHE="$buf"
     CHANGE_DISTRIBUTION_LINE_COUNT=$line_count
     return 0
-}
-
-print_change_distribution() {
-    if [[ -z "$CHANGE_DISTRIBUTION_CACHE" ]]; then
-        build_change_distribution_cache || return 1
-    fi
-    printf '%s' "$CHANGE_DISTRIBUTION_CACHE"
 }

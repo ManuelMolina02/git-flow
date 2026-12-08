@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Git Up v2.3 smoke, selector, filter, preview and commit safety tests.
+# GitFlow smoke, selector, filter, preview and commit safety tests.
 # Every Git fixture is created below TEST_DIR/.tmp and never uses the caller's
 # repository as test data.
 
@@ -14,7 +14,7 @@ pty_rc=0
 run_plain() {
     local cwd=$1 label=$2
     plain_output="$RUN_ROOT/$label.log"
-    (cd "$cwd" && "$GIT_UP") >"$plain_output" 2>&1
+    (cd "$cwd" && "$GITFLOW_BIN") >"$plain_output" 2>&1
     return $?
 }
 
@@ -73,7 +73,7 @@ make_change_fixture() {
 }
 
 # 1. Syntax and preflight
-if "$BASH_EXE_WIN" -n "$GIT_UP_WIN"; then
+if "$BASH_EXE_WIN" -n "$GITFLOW_BIN_WIN"; then
     record_pass 'syntax: bash -n'
 else
     record_fail CRITICAL 'syntax: bash -n' 'parser rejeitou o script' 'erro de sintaxe' 'bash -n deve retornar 0' '' ''

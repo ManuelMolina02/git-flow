@@ -245,10 +245,6 @@ draw_branch_selector_move() {
     printf '%s' "$frame_buf"
 }
 
-draw_branch_selector() {
-    draw_branch_selector_full "$1"
-}
-
 select_branch() {
     local title="$1"
     local exclude_branch="${2:-}"

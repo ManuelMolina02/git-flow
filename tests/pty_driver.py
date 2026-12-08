@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small ConPTY driver used by the Git Up black-box tests.
+"""Small ConPTY driver used by the GitFlow black-box tests.
 
 Actions use ``delay:hex`` syntax and are separated by commas. The delay is
 applied before writing the decoded bytes. Keeping this driver generic makes it

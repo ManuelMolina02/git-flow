@@ -6,7 +6,7 @@ import {
   DEPENDENCY_TREE_PATH,
   ROOT,
 } from "../lib/constants";
-import { normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
+import { existingFiles, normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
 import { parseImports, formatImportNames } from "../lib/imports";
 import type { ImportResolution, PageDependencyStats } from "../lib/types";
 
@@ -185,9 +185,7 @@ export function generatePageDependencyTree(
   const maxDepth = options.maxDepth ?? 14;
   const includeExternal = options.includeExternalImports ?? false;
 
-  const pageFiles = (options.pages ?? [])
-    .map((file) => path.join(root, file))
-    .filter((file) => fs.existsSync(file));
+  const pageFiles = existingFiles(options.pages ?? [], root);
 
   if (pageFiles.length === 0) {
     console.log(

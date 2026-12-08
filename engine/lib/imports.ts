@@ -1,26 +1,5 @@
-import fs from "fs";
 import ts from "typescript";
 import type { NamedImportBinding, ParsedImport } from "./types";
-
-/**
- * Obtém o SourceFile de um arquivo, reaproveitando o ts.Program
- * quando disponível e lendo do disco caso contrário.
- */
-export function getSourceFile(
-  filePath: string,
-  program?: ts.Program,
-): ts.SourceFile {
-  const fromProgram = program?.getSourceFile(filePath);
-
-  if (fromProgram) return fromProgram;
-
-  return ts.createSourceFile(
-    filePath,
-    fs.readFileSync(filePath, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-}
 
 /**
  * Extrai os imports estáticos (`import ... from`) e dinâmicos (`import("x")`)

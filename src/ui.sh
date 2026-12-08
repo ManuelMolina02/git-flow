@@ -3,6 +3,7 @@
 ui_enabled=0
 ui_saved_stty=''
 ui_cursor_hidden=0
+UI_STEP_TMPFILE=''
 UI_WORDMARK_BUF=''
 UI_WORDMARK_LINES=0
 UI_PROGRESS_BUF=''
@@ -40,6 +41,11 @@ start_ui() {
 }
 
 cleanup_ui() {
+    trap - WINCH
+    if [[ -n "${UI_STEP_TMPFILE:-}" ]]; then
+        rm -f -- "$UI_STEP_TMPFILE"
+        UI_STEP_TMPFILE=''
+    fi
     if [[ "$ui_enabled" == '1' ]]; then
         printf '%s' "${RESET}${SYNC_END}${LINE_WRAP_ON}${SHOW_CURSOR}${ALT_SCREEN_OFF}"
         ui_enabled=0
@@ -304,24 +310,8 @@ ui_status_color_into() {
 
 # [MODULE TARGET: src/ui.sh]
 # ---------- Header: wordmark + repo/branch pill ----------
-ui_load_version() {
-    [[ -n "${GITFLOW_VERSION:-}" ]] && return 0
-    local line file="${PACKAGE_ROOT:-${ROOT_DIR:-.}}/package.json"
-    if [[ -r "$file" ]]; then
-        while IFS= read -r line || [[ -n "$line" ]]; do
-            if [[ "$line" =~ \"version\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
-                GITFLOW_VERSION="${BASH_REMATCH[1]}"
-                break
-            fi
-        done < "$file"
-    fi
-    : "${GITFLOW_VERSION:=0.0.0}"
-}
-
 ui_build_wordmark() {
     local left left_w right='' right_w=0 gap w=0 repo branch warn_line=''
-
-    [[ -n "${GITFLOW_VERSION:-}" ]] || ui_load_version
 
     left="${C_ACCENT}${BOLD}${ICON_BRAND}${RESET} ${BOLD}${C_TEXT}GIT${C_ACCENT}FLOW${RESET}"
     left_w=9
@@ -369,11 +359,6 @@ ui_build_wordmark() {
     fi
 }
 
-ui_render_wordmark() {
-    ui_build_wordmark
-    printf '%s' "$UI_WORDMARK_BUF"
-}
-
 # [MODULE TARGET: src/ui.sh]
 # ---------- Feedback lines ----------
 print_ok() {
@@ -386,10 +371,6 @@ print_warn() {
 
 print_error() {
     printf '%s%s%s %s%s\n' "$UI_GUTTER" "$C_ERROR" "$ICON_ERR" "$1" "$RESET" >&2
-}
-
-print_info() {
-    printf '%s%s%s%s %s%s%s\n' "$UI_GUTTER" "$C_ACCENT" "$ICON_INFO" "$RESET" "$C_SUBTLE" "$1" "$RESET"
 }
 
 # Section title + optional muted subtitle, followed by a chrome divider.
@@ -480,6 +461,7 @@ run_git_step() {
         "$@"
         return $?
     }
+    UI_STEP_TMPFILE="$output_file"
 
     [[ -z "${EPOCHREALTIME:-}" ]] || started=${EPOCHREALTIME//[!0-9]/}
 
@@ -504,6 +486,7 @@ run_git_step() {
             printf '%s' "$finish_buf"
             ui_cursor_hidden=0
             rm -f -- "$output_file"
+            UI_STEP_TMPFILE=''
             return 0
         fi
         printf '%s%s%s' "$finish_buf" "$SHOW_CURSOR" "$SYNC_END"
@@ -534,6 +517,7 @@ run_git_step() {
     fi
 
     rm -f -- "$output_file"
+    UI_STEP_TMPFILE=''
     return "$rc"
 }
 
@@ -750,11 +734,6 @@ ui_build_progress() {
     UI_PROGRESS_BUF+="${rule}${CLEAR_EOL}"$'\n'
     UI_PROGRESS_BUF+="${CLEAR_EOL}"$'\n'
     UI_PROGRESS_LINES=$((UI_PROGRESS_LINES + 2))
-}
-
-ui_render_progress() {
-    ui_build_progress
-    [[ -n "$UI_PROGRESS_BUF" ]] && printf '%s' "$UI_PROGRESS_BUF"
 }
 
 # [MODULE TARGET: src/ui.sh]

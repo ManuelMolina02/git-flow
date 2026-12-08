@@ -2,6 +2,28 @@
 
 All notable changes to GitFlow will be documented in this file.
 
+## 1.0.0
+
+### Added
+
+- Official launch of the unscoped `gitflow-cli` NPM package (`gitflow` command, entrypoint `bin/git-flow`).
+- Zero-flicker interactive Bash + ANSI TUI with full-screen diff preview, search, status filters, and progressive session summaries.
+- TypeScript AST Context & Audit Engine (`gitflow init`, `gitflow context`, `gitflow audit`, `gitflow recover`) with incremental SHA-1 symbol indexing, semantic slicing, reference graphs, and dead-code analysis.
+
+### Improved
+
+- Git noise suppression across interactive branch, commit, push, and integration workflows.
+- Reference graph generation reuses project `tsconfig.json` compiler options (`paths`, `baseUrl`, `moduleResolution`, `jsx`) when available.
+- Custom `--root` propagation across report generation, symbol recovery, and root guard execution.
+- Strict TypeScript compiler checks (`noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`) enabled for the engine.
+
+### Security & Reliability
+
+- Hardened Git history symbol recovery using `execFileSync("git", [...])`, regex metacharacter escaping, and NUL-delimited (`-z`) tree listings for safe handling of filenames with spaces or special characters.
+- Added strict identifier validation for recovered symbols and path-traversal guards (`resolveWithinDir`) for engine file operations.
+- Handled unborn `HEAD` (repositories with 0 commits) gracefully during branch state validation.
+- Ensured temporary UI step files and `WINCH` traps are always cleaned up on exit or cancellation.
+
 ## 2.3.0
 
 ### Added

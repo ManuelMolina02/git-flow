@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import ts from "typescript";
-import { IMPORT_MAP_PATH, ROOT } from "../lib/constants";
+import { IMPORT_MAP_PATH, ROOT, TS_EXTENSIONS } from "../lib/constants";
 import { walkFiles, normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
 import { parseImports, formatImportNames } from "../lib/imports";
 import type { ImportMapEntry, ImportMapSection } from "../lib/types";
@@ -81,7 +81,7 @@ export function generateImportMap(options: GenerateImportMapOptions = {}): {
     .filter((dir) => fs.existsSync(path.join(root, dir)))
     .flatMap((dir) =>
       walkFiles(path.join(root, dir), {
-        extensions: [".ts", ".tsx"],
+        extensions: TS_EXTENSIONS,
       }),
     );
 

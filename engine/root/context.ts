@@ -21,6 +21,7 @@ import {
   RECOVERY_FOLDER,
   RECOVERY_PLAN_PATH,
   REFERENCE_GRAPH_PATH,
+  REPORT_FOLDER,
   ROOT,
   SYMBOL_INDEX_PATH,
 } from "../lib/constants";
@@ -29,7 +30,7 @@ import {
   DEFAULT_CONTEXT_CONFIG,
   loadContextConfig,
 } from "../lib/context-config";
-import { toPosixPath } from "../lib/fs-utils";
+import { resolveWithinDir, toPosixPath } from "../lib/fs-utils";
 import type {
   BatchSlicingResult,
   ContextConfig,
@@ -177,6 +178,12 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
     const hasCustomRoot = Boolean(options.root);
     const docsFolder = hasCustomRoot ? path.join(root, "docs") : DOCS_FOLDER;
     const mappingFolder = path.join(docsFolder, "mapping");
+    const reportsFolder = hasCustomRoot
+      ? path.join(docsFolder, "reports")
+      : REPORT_FOLDER;
+    const recoveryFolder = hasCustomRoot
+      ? path.join(reportsFolder, "recovery")
+      : RECOVERY_FOLDER;
     const symbolIndexPath = hasCustomRoot
       ? path.join(mappingFolder, "symbol-index.json")
       : SYMBOL_INDEX_PATH;
@@ -187,8 +194,23 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
       ? path.join(mappingFolder, "importMap.md")
       : IMPORT_MAP_PATH;
     const deadCodeReportPath = hasCustomRoot
-      ? path.join(docsFolder, "reports", "dead-code.md")
+      ? path.join(reportsFolder, "dead-code.md")
       : DEAD_CODE_REPORT_PATH;
+    const brokenImportsJsonPath = hasCustomRoot
+      ? path.join(reportsFolder, "broken-imports.json")
+      : BROKEN_IMPORTS_JSON_PATH;
+    const moduleSummaryPath = hasCustomRoot
+      ? path.join(reportsFolder, "module-summary.json")
+      : MODULE_SUMMARY_PATH;
+    const missingModulesCsvPath = hasCustomRoot
+      ? path.join(reportsFolder, "missing-modules.csv")
+      : MISSING_MODULES_CSV_PATH;
+    const brokenImportsMdPath = hasCustomRoot
+      ? path.join(reportsFolder, "broken-imports.md")
+      : BROKEN_IMPORTS_MD_PATH;
+    const recoveryPlanPath = hasCustomRoot
+      ? path.join(reportsFolder, "recovery-plan.md")
+      : RECOVERY_PLAN_PATH;
 
     console.log("==========================================================");
     console.log(" GITFLOW CONTEXT & AUDIT ORCHESTRATOR");
@@ -302,7 +324,7 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
           pages: config.dependencyTree.pages,
           maxDepth: config.dependencyTree.maxDepth,
           includeExternalImports: config.dependencyTree.includeExternalImports,
-          outputFile: path.join(docsFolder, config.dependencyTree.output),
+          outputFile: resolveWithinDir(docsFolder, config.dependencyTree.output),
         });
         results.push({
           step: "dependency-tree",
@@ -356,7 +378,7 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
           sourceDir: config.sourceSnapshot.sourceDir,
           recursive: config.sourceSnapshot.recursive,
           extensions: config.sourceSnapshot.extensions,
-          outputFile: path.join(docsFolder, config.sourceSnapshot.output),
+          outputFile: resolveWithinDir(docsFolder, config.sourceSnapshot.output),
         });
         results.push({
           step: "source-snapshot",
@@ -384,16 +406,16 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
       );
       try {
         const analysis = analyzeBrokenImports(root);
-        generateReports(analysis);
+        generateReports(analysis, root);
         results.push({
           step: "broken-imports-audit",
           ok: true,
           outputs: [
-            BROKEN_IMPORTS_JSON_PATH,
-            MODULE_SUMMARY_PATH,
-            MISSING_MODULES_CSV_PATH,
-            BROKEN_IMPORTS_MD_PATH,
-            RECOVERY_PLAN_PATH,
+            brokenImportsJsonPath,
+            moduleSummaryPath,
+            missingModulesCsvPath,
+            brokenImportsMdPath,
+            recoveryPlanPath,
           ],
         });
       } catch (err: unknown) {
@@ -409,9 +431,9 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
 
       // Recuperação via git (se houver module-summary.json com pendências)
       if (!options.skipRecovery) {
-        if (fs.existsSync(MODULE_SUMMARY_PATH)) {
+        if (fs.existsSync(moduleSummaryPath)) {
           try {
-            const rec = recoverSymbols(MODULE_SUMMARY_PATH);
+            const rec = recoverSymbols(moduleSummaryPath, root);
             console.log(
               `\nSímbolos recuperados via Git: ${rec.recovered.length}`,
             );
@@ -420,7 +442,7 @@ export function runOrchestrator(options: RunOrchestratorOptions = {}): {
               step: "git-recovery",
               ok: true,
               outputs: rec.recovered.map((s) =>
-                path.join(RECOVERY_FOLDER, `${s}.ts`),
+                path.join(recoveryFolder, `${s}.ts`),
               ),
             });
           } catch (err: unknown) {

@@ -1,11 +1,11 @@
 {
-    "name": "@manuel.molinaa/git-flow-cli",
-    "version": "2.5.0",
+    "name": "gitflow-cli",
+    "version": "1.0.0",
     "description": "GitFlow — Interactive Git workflow manager for branch, commit, push and integration workflows.",
     "license": "MIT",
     "type": "commonjs",
     "bin": {
-        "gitflow": "./bin/git-up"
+        "gitflow": "./bin/git-flow"
     },
     "files": [
         "bin",
@@ -20,10 +20,11 @@
         "clean": "node -e \"require('fs').rmSync('engine/dist', { recursive: true, force: true })\"",
         "build": "npm run clean && tsc -p engine/tsconfig.json",
         "prepublishOnly": "npm run build",
-        "check": "bash -n bin/git-up && bash -n config/defaults.sh && bash -n src/*.sh",
+        "check": "bash -n bin/git-flow && bash -n config/defaults.sh && bash -n src/*.sh",
         "test": "bash tests/smoke-test.sh",
         "test:integration": "bash tests/integration-test.sh",
-        "test:all": "npm run test && npm run test:integration",
+        "test:cancel": "bash tests/cancel-transaction-test.sh",
+        "test:all": "npm run test && npm run test:integration && npm run test:cancel",
         "release": "npm run release:patch",
         "release:patch": "npm run check && npm test && npm version patch && npm publish --access public",
         "release:minor": "npm run check && npm test && npm version minor && npm publish --access public",

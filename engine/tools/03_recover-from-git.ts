@@ -1,44 +1,56 @@
-import { execSync, type ExecSyncOptionsWithStringEncoding } from "child_process";
+import {
+  execFileSync,
+  type ExecFileSyncOptionsWithStringEncoding,
+} from "child_process";
 import { ROOT } from "../lib/constants";
 import type { GitRecovery } from "../lib/types";
 
-// Os comandos git rodam no repositório do projeto analisado, não no cwd do pipeline.
-const GIT_OPTIONS: ExecSyncOptionsWithStringEncoding = {
-  encoding: "utf8",
-  cwd: ROOT,
-  stdio: ["ignore", "pipe", "ignore"],
-};
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-export function recoverFromGit(symbol: string): GitRecovery | null {
+export function recoverFromGit(
+  symbol: string,
+  root: string = ROOT,
+): GitRecovery | null {
+  // Os comandos git rodam no repositório do projeto analisado, não no cwd do pipeline.
+  const gitOptions: ExecFileSyncOptionsWithStringEncoding = {
+    encoding: "utf8",
+    cwd: root,
+    stdio: ["ignore", "pipe", "ignore"],
+  };
+
   try {
     // Último commit onde o símbolo apareceu
-
-    const commit = execSync(
-      `git log --all -G"${symbol}" --format="%H" -n 1`,
-      GIT_OPTIONS,
+    const commit = execFileSync(
+      "git",
+      ["log", "--all", `-G${escapeRegex(symbol)}`, "--format=%H", "-n", "1"],
+      gitOptions,
     ).trim();
 
     if (!commit) return null;
 
-    // Lista arquivos modificados nesse commit
-    const files = execSync(`git ls-tree -r --name-only ${commit}`, GIT_OPTIONS)
-      .trim()
-      .split("\n");
+    // Lista arquivos no commit delimitados por NUL (-z) para suportar espaços e caracteres especiais
+    const files = execFileSync(
+      "git",
+      ["ls-tree", "-r", "-z", "--name-only", commit],
+      gitOptions,
+    )
+      .split("\0")
+      .filter(Boolean);
+
     for (const file of files) {
       try {
-        const content = execSync(`git show ${commit}:${file}`, {
-          ...GIT_OPTIONS,
+        const content = execFileSync("git", ["show", `${commit}:${file}`], {
+          ...gitOptions,
           maxBuffer: 20 * 1024 * 1024,
         });
 
         if (content.includes(symbol)) {
           return {
             symbol,
-
             commit,
-
             file,
-
             content,
           };
         }

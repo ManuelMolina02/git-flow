@@ -81,7 +81,7 @@ main() {
     FLOW_GUARD_MODULES=0
     if [[ -f 'tsconfig.json' ]]; then
         local guard_json=''
-        guard_json=$(node "$PACKAGE_ROOT/engine/dist/root/guard.js" 2>/dev/null) || guard_json=''
+        guard_json=$(node "$PACKAGE_ROOT/engine/dist/root/guard.js" --root "$PWD" 2>/dev/null) || guard_json=''
         if [[ "$guard_json" =~ \"broken\"[[:space:]]*:[[:space:]]*([0-9]+) ]]; then
             FLOW_GUARD_BROKEN="${BASH_REMATCH[1]}"
         fi

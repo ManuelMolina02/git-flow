@@ -218,9 +218,23 @@ export function normalizeRelativePosix(
   );
 }
 
-/** Caminho absoluto com barras POSIX `/`, no mesmo formato usado pelo compilador TS. */
-export function toCompilerPath(filePath: string): string {
-  return toPosixPath(path.resolve(filePath));
+/**
+ * Resolve `relPath` dentro de `baseDir`, impedindo path traversal para fora da pasta base.
+ */
+export function resolveWithinDir(baseDir: string, relPath: string): string {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, relPath);
+  const relative = path.relative(resolvedBase, resolvedTarget);
+  if (
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
+    throw new Error(
+      `Caminho fora do diretório permitido ('${toPosixPath(resolvedBase)}'): '${relPath}'.`,
+    );
+  }
+  return resolvedTarget;
 }
 
 /** Resolve caminhos relativos à raiz e mantém apenas os que existem. */

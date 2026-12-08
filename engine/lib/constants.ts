@@ -6,6 +6,7 @@ import {
   resolveCanonicalPath,
   resolveFromInvocation,
 } from "./cli";
+import { resolveWithinDir } from "./fs-utils";
 
 const rawRoot =
   getArg("root") ??
@@ -50,7 +51,7 @@ export function getSupabaseQueryMapPath(
   flow: string = "default",
   mappingFolder: string = MAPPING_FOLDER,
 ): string {
-  return path.join(mappingFolder, `${flow}-supabase-query-map.md`);
+  return resolveWithinDir(mappingFolder, `${flow}-supabase-query-map.md`);
 }
 
 // ==========================================================

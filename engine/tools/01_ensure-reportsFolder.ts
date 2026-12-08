@@ -1,3 +1,4 @@
+import path from "path";
 import { REPORT_FOLDER } from "../lib/constants";
 import type { AnalysisResult, BrokenImport } from "../lib/types";
 import {
@@ -94,20 +95,24 @@ function printStatistics(analysis: AnalysisResult) {
  * Garante a pasta reports e grava todos os relatórios
  * a partir do resultado da análise.
  */
-export function generateReports(analysis: AnalysisResult) {
+export function generateReports(analysis: AnalysisResult, root?: string) {
+  const reportFolder = root
+    ? path.join(root, "docs", "reports")
+    : REPORT_FOLDER;
+
   printBrokenImportsByFolder(analysis.brokenImports);
 
   printStatistics(analysis);
 
-  ensureReportsFolder();
+  ensureReportsFolder(reportFolder);
 
-  writeJson(analysis.brokenImports, analysis.ranking);
+  writeJson(analysis.brokenImports, analysis.ranking, reportFolder);
 
-  writeCsv(analysis.ranking);
+  writeCsv(analysis.ranking, reportFolder);
 
-  writeMarkdown(analysis.brokenImports);
+  writeMarkdown(analysis.brokenImports, reportFolder);
 
-  writeRecoveryPlan(analysis.ranking);
+  writeRecoveryPlan(analysis.ranking, reportFolder);
 
   console.log("");
 
@@ -131,7 +136,7 @@ export function generateReports(analysis: AnalysisResult) {
 
   console.log("Pasta:");
 
-  console.log(REPORT_FOLDER);
+  console.log(reportFolder);
 
   console.log("");
 

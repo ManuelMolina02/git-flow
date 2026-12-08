@@ -10,7 +10,6 @@ declare -a visible_tree_prefixes=()
 declare -a file_labels=()
 declare -a file_colors=()
 declare -A dir_total_counts=()
-declare -A path_depths=()
 
 selector_term_rows=24
 selector_term_resized=0
@@ -31,7 +30,7 @@ reset_change_state() {
     selected=() dirs=() expanded=()
     visible_types=() visible_values=() visible_file_indexes=() visible_tree_prefixes=()
     file_labels=() file_colors=()
-    dir_total_counts=() path_depths=()
+    dir_total_counts=()
     selector_cursor=0
     selector_offset=0
     selector_mode='normal'
@@ -91,14 +90,13 @@ build_directories() {
     done
 }
 
-# Precompute labels, colors, depths and directory counts once (zero subshells).
+# Precompute labels, colors and directory counts once (zero subshells).
 precompute_selector_metadata() {
-    local i status label color file dir slashes count
+    local i status label color dir count
 
     file_labels=()
     file_colors=()
     dir_total_counts=()
-    path_depths=()
 
     for i in "${!files[@]}"; do
         status="${statuses[$i]}"
@@ -123,15 +121,9 @@ precompute_selector_metadata() {
         fi
         file_labels[$i]="$label"
         file_colors[$i]="$color"
-
-        file="${files[$i]}"
-        slashes="${file//[^\/]/}"
-        path_depths["$file"]="${#slashes}"
     done
 
     for dir in "${dirs[@]}"; do
-        slashes="${dir//[^\/]/}"
-        path_depths["$dir"]="${#slashes}"
         count=0
         for i in "${!files[@]}"; do
             [[ "${files[$i]}" == "$dir/"* ]] && ((count++))
@@ -144,37 +136,6 @@ precompute_selector_metadata() {
 # ---------- Change selector helpers (zero-subshell hot path) ----------
 is_selected() {
     [[ "${selected[$1]}" == '1' ]]
-}
-
-status_label() {
-    local status="$1"
-
-    # Keep untracked separate from tracked additions.
-    if [[ "$status" == '??' ]]; then
-        echo '?'
-    elif [[ "$status" == *R* ]]; then
-        echo 'R'
-    elif [[ "$status" == *C* ]]; then
-        echo 'C'
-    elif [[ "$status" == *D* ]]; then
-        echo 'D'
-    elif [[ "$status" == *A* ]]; then
-        echo 'A'
-    else
-        echo 'M'
-    fi
-}
-
-status_color() {
-    case "$1" in
-        A) echo "$C_ADDED" ;;
-        M) echo "$C_MODIFIED" ;;
-        D) echo "$C_DELETED" ;;
-        R) echo "$C_RENAMED" ;;
-        C) echo "$C_COPIED" ;;
-        '?') echo "$C_UNTRACKED" ;;
-        *) echo "$C_TEXT" ;;
-    esac
 }
 
 view_is_filtered() {
@@ -1040,10 +1001,6 @@ draw_change_selector_toggle_file() {
     printf '%s' "$frame_buf"
 }
 
-draw_change_selector() {
-    draw_change_selector_full
-}
-
 prompt_selector_search() {
     local search_term
 
@@ -1396,35 +1353,4 @@ select_changes() {
     selector_notice=''
     selector_help_visible=0
     return 0
-}
-
-print_selected_status_summary() {
-    local i label
-    local added=0 modified=0 deleted=0 renamed=0 copied=0 untracked=0
-    local tok_a='' tok_m='' tok_d='' tok_r='' tok_c='' tok_u=''
-
-    for i in "${!files[@]}"; do
-        is_selected "$i" || continue
-        label="${file_labels[$i]}"
-
-        case "$label" in
-            A) ((added++)) ;;
-            M) ((modified++)) ;;
-            D) ((deleted++)) ;;
-            R) ((renamed++)) ;;
-            C) ((copied++)) ;;
-            '?') ((untracked++)) ;;
-        esac
-    done
-
-    format_status_count_into tok_a 'A' "$added" "$C_ADDED"
-    format_status_count_into tok_m 'M' "$modified" "$C_MODIFIED"
-    format_status_count_into tok_d 'D' "$deleted" "$C_DELETED"
-    format_status_count_into tok_r 'R' "$renamed" "$C_RENAMED"
-    format_status_count_into tok_c 'C' "$copied" "$C_COPIED"
-    format_status_count_into tok_u '?' "$untracked" "$C_UNTRACKED"
-
-    printf '%s%sSelection:%s  %s  %s  %s  %s  %s  %s\n' \
-        "$UI_GUTTER" "$C_MUTED" "$RESET" \
-        "$tok_a" "$tok_m" "$tok_d" "$tok_r" "$tok_c" "$tok_u"
 }

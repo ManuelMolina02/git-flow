@@ -5,24 +5,7 @@
 # Orchestration of commit cycles and branch integration.
 # ==============================================================================
 
-# Session/workflow state shared across commit and branch flows.
-declare -A FLOW_CYCLE_DEFAULTS=(
-    [FLOW_WORK_BRANCH]='' [FLOW_BRANCH_CREATED]=0
-    [FLOW_SELECTED_COUNT]='' [FLOW_COMMIT_MESSAGE]='' [FLOW_COMMIT_HASH]=''
-    [FLOW_INDEX_UPDATED]=0 [FLOW_COMMIT_CREATED]=0
-    [FLOW_PUSH_TARGET]='' [FLOW_FINAL_ACTION]='' [FLOW_TARGET_BRANCH]=''
-    [FLOW_SYNC_DONE]=0 [FLOW_MERGE_DONE]=0 [FLOW_MERGE_PUSH_DONE]=0
-    [FLOW_CLEANUP]='' [FLOW_LOCAL_BRANCH_DELETED]=0
-    [FLOW_REMOTE_BRANCH_DELETED]=0 [FLOW_FINAL_BRANCH]=''
-)
-declare -A FLOW_LAST_COMPLETED=()
-FLOW_INITIAL_BRANCH=''
-FLOW_INITIAL_HEAD=''
-FLOW_INITIAL_INDEX_TREE=''
-FLOW_CREATED_BRANCH=''
-FLOW_CREATED_BRANCH_OID=''
-FLOW_ROLLBACK_DONE=0
-FLOW_ROLLBACK_LIMITATION=''
+# Session/workflow state is declared centrally in src/init.sh.
 
 reset_flow_cycle() {
     local field
@@ -42,7 +25,6 @@ reset_flow_session() {
     FLOW_CREATED_BRANCH_OID=''
     FLOW_ROLLBACK_DONE=0
     FLOW_ROLLBACK_LIMITATION=''
-    last_pushed_branch=''
     UI_STEP=''
     reset_flow_cycle
 }
@@ -198,9 +180,6 @@ restore_completed_cycle() {
     fi
     return "$RC_SUCCESS"
 }
-
-# Compatibility names used by the branch and push modules.
-declare -n session_origin_branch=FLOW_ORIGIN_BRANCH
 
 # ---------- Commit orchestration: selected paths → stage → commit → push ----------
 collect_chosen_files() {

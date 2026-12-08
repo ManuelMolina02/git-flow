@@ -48,16 +48,6 @@ BG_BADGE=$'\033[48;5;236m'
 BG_ACCENT=$'\033[48;5;43m'
 FG_ON_ACCENT=$'\033[38;5;16m'
 
-# Legacy names used across modules, remapped onto the refined palette.
-RED="$C_ERROR"
-GREEN="$C_SUCCESS"
-YELLOW="$C_WARN"
-BLUE="$C_INFO"
-MAGENTA="$C_RENAMED"
-CYAN="$C_ACCENT"
-WHITE="$C_TEXT"
-BG_GRAY="$BG_ROW_ACTIVE"
-
 # Respect https://no-color.org — keep layout, drop color.
 if [[ -n "${NO_COLOR:-}" ]]; then
     ITALIC='' UNDERLINE=''
@@ -66,7 +56,6 @@ if [[ -n "${NO_COLOR:-}" ]]; then
     C_ADDED='' C_MODIFIED='' C_DELETED='' C_RENAMED='' C_COPIED='' C_UNTRACKED=''
     C_SUCCESS='' C_WARN='' C_ERROR='' C_INFO=''
     BG_KEY='' BG_ROW_ACTIVE='' BG_BADGE='' BG_ACCENT='' FG_ON_ACCENT=''
-    RED='' GREEN='' YELLOW='' BLUE='' MAGENTA='' CYAN='' WHITE='' BG_GRAY=''
 fi
 
 # ==============================================================================

@@ -1,7 +1,6 @@
 import fs from "fs";
-import path from "path";
 import { getSupabaseQueryMapPath, ROOT } from "../lib/constants";
-import { normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
+import { existingFiles, normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
 import type {
   SourceFunction,
   SourceConstant,
@@ -326,9 +325,7 @@ export function generateSupabaseQueryMap(
   const flow = options.flow ?? process.env.FLOW ?? "default";
   const outputFile = options.outputFile ?? getSupabaseQueryMapPath(flow);
 
-  const sourceFiles = (options.sourceFiles ?? [])
-    .map((file) => path.join(root, file))
-    .filter((file) => fs.existsSync(file));
+  const sourceFiles = existingFiles(options.sourceFiles ?? [], root);
 
   if (sourceFiles.length === 0) {
     console.log(
@@ -408,10 +405,10 @@ export function generateSupabaseQueryMap(
   }
 
   const lines: string[] = [];
-  lines.push("# Supabase Query Map — Product / Suppliers / Stock Flow");
+  lines.push(`# Supabase Query Map — ${flow}`);
   lines.push("");
   lines.push(
-    "Mapeamento de funções, queries, selects, filtros e chamadas relacionadas ao fluxo operacional de produtos, fornecedores, estoque e importação fiscal/XML.",
+    `Mapeamento de funções, queries, selects, filtros e chamadas relacionadas ao fluxo \`${flow}\`.`,
   );
   lines.push("");
   lines.push(`Gerado em: ${nowPtBr()}`);

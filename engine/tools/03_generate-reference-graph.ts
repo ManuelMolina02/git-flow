@@ -7,6 +7,7 @@ import {
   SYMBOL_INDEX_PATH,
 } from "../lib/constants";
 import { normalizePath, writeTextFile } from "../lib/fs-utils";
+import { loadCompilerOptions } from "../lib/program";
 import type {
   IndexedSymbol,
   ReferenceGraph,
@@ -72,13 +73,21 @@ export function generateReferenceGraph(
   console.log(
     `[ReferenceGraph] Iniciando TS Program para análise profunda de AST de ${filePaths.size} arquivos...`,
   );
-  const program = ts.createProgram(Array.from(filePaths), {
-    target: ts.ScriptTarget.Latest,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    jsx: ts.JsxEmit.Preserve,
-    allowJs: true,
-  });
+  const projectOptions = loadCompilerOptions(root);
+  const compilerOptions: ts.CompilerOptions = projectOptions
+    ? {
+        ...projectOptions,
+        allowJs: projectOptions.allowJs ?? true,
+        noEmit: true,
+      }
+    : {
+        target: ts.ScriptTarget.Latest,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.NodeJs,
+        jsx: ts.JsxEmit.Preserve,
+        allowJs: true,
+      };
+  const program = ts.createProgram(Array.from(filePaths), compilerOptions);
 
   const checker = program.getTypeChecker();
 

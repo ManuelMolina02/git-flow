@@ -42,7 +42,12 @@ validate_branch_state() {
 
     if [[ -z "$branch" ]]; then
         print_error 'Detached HEAD. Checkout a branch first.'
-        exit 1
+        exit "$ERR_OPERATIONAL"
+    fi
+
+    if ! git rev-parse --verify --quiet HEAD >/dev/null 2>&1; then
+        print_error 'This repository has no commits yet (unborn HEAD). Create an initial commit before running GitFlow.'
+        exit "$ERR_OPERATIONAL"
     fi
 }
 
@@ -138,17 +143,13 @@ push_current_branch() {
     refspec="refs/heads/$branch:refs/heads/$branch"
     upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch") || return "$ERR_OPERATIONAL"
 
-    if [[ "$upstream" == "origin/$branch" ]]; then
-        run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
-        (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
-    elif [[ -n "$upstream" ]]; then
+    if [[ -n "$upstream" ]]; then
         run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     elif remote_branch_exists "$branch"; then
         run_git_step "Pushing to origin/$branch..." "Pushed to origin/$branch." git push --no-follow-tags origin "$refspec"; rc=$?
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
         if ! git branch --set-upstream-to="refs/remotes/origin/$branch" "$branch" >/dev/null 2>&1; then
-            last_pushed_branch="$branch"
             FLOW_PUSH_TARGET="origin/$branch"
             print_error 'Push completed, but upstream configuration failed.'
             return "$ERR_OPERATIONAL"
@@ -158,7 +159,6 @@ push_current_branch() {
         (( rc == 0 )) || { flow_command_cancelled "$rc" && return "$ERR_CANCELLED"; return "$ERR_PUSH_FAILED"; }
     fi
 
-    last_pushed_branch="$branch"
     FLOW_PUSH_TARGET="origin/$branch"
     return "$RC_SUCCESS"
 }
@@ -187,41 +187,41 @@ delete_integrated_local_branch() {
 
     original_hook=$(git rev-parse --path-format=absolute --git-path hooks/reference-transaction) || return "$ERR_OPERATIONAL"
     target_ref=$(git symbolic-ref --quiet HEAD) || return "$ERR_OPERATIONAL"
-    guard_dir=$(mktemp -d "${TMPDIR:-/tmp}/git-up-ref-guard.XXXXXX") || return "$ERR_OPERATIONAL"
+    guard_dir=$(mktemp -d "${TMPDIR:-/tmp}/gitflow-ref-guard.XXXXXX") || return "$ERR_OPERATIONAL"
 
     # Keep branch -d's native worktree protection, and verify the expected OID
     # again in its prepared transaction, while Git holds the reference lock.
     # The hook is scoped to these commands; existing repository hooks still run.
     if ! (
         trap 'rm -f -- "$guard_dir/reference-transaction" "$guard_dir/prepared"; rmdir -- "$guard_dir"' EXIT
-        export GIT_UP_GUARD_REF="$source_ref" GIT_UP_GUARD_OID="$expected_oid"
-        export GIT_UP_GUARD_DIR="$guard_dir" GIT_UP_ORIGINAL_REF_HOOK="$original_hook"
-        export GIT_UP_ORIGINAL_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:-}"
-        cat > "$guard_dir/reference-transaction" <<'GIT_UP_REF_GUARD' || exit 1
+        export GITFLOW_GUARD_REF="$source_ref" GITFLOW_GUARD_OID="$expected_oid"
+        export GITFLOW_GUARD_DIR="$guard_dir" GITFLOW_ORIGINAL_REF_HOOK="$original_hook"
+        export GITFLOW_ORIGINAL_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:-}"
+        cat > "$guard_dir/reference-transaction" <<'GITFLOW_REF_GUARD' || exit 1
 #!/usr/bin/env bash
 updates=$(cat) || exit 1
-if [[ -x "$GIT_UP_ORIGINAL_REF_HOOK" ]]; then
+if [[ -x "$GITFLOW_ORIGINAL_REF_HOOK" ]]; then
     printf '%s\n' "$updates" |
-        GIT_CONFIG_PARAMETERS="$GIT_UP_ORIGINAL_CONFIG_PARAMETERS" \
-        "$GIT_UP_ORIGINAL_REF_HOOK" "$@" || exit $?
+        GIT_CONFIG_PARAMETERS="$GITFLOW_ORIGINAL_CONFIG_PARAMETERS" \
+        "$GITFLOW_ORIGINAL_REF_HOOK" "$@" || exit $?
 fi
 [[ "$1" == prepared ]] || exit 0
 found=0
 while read -r old_oid new_oid ref; do
-    [[ "$ref" == "$GIT_UP_GUARD_REF" ]] || continue
+    [[ "$ref" == "$GITFLOW_GUARD_REF" ]] || continue
     found=1
     # Some porcelain deletions omit old_oid. Read the ref under Git's lock
     # instead of accepting the all-zero placeholder as an expected value.
     current_oid=$(git rev-parse --verify "$ref") || exit 1
-    [[ "$current_oid" == "$GIT_UP_GUARD_OID" ]] || exit 1
+    [[ "$current_oid" == "$GITFLOW_GUARD_OID" ]] || exit 1
 done <<< "$updates"
 (( found )) || exit 1
 worktrees=$(git worktree list --porcelain) || exit 1
 while IFS= read -r record; do
-    [[ "$record" != "branch $GIT_UP_GUARD_REF" ]] || exit 1
+    [[ "$record" != "branch $GITFLOW_GUARD_REF" ]] || exit 1
 done <<< "$worktrees"
-: > "$GIT_UP_GUARD_DIR/prepared"
-GIT_UP_REF_GUARD
+: > "$GITFLOW_GUARD_DIR/prepared"
+GITFLOW_REF_GUARD
         chmod +x "$guard_dir/reference-transaction" || exit 1
         # Probe hook support using a verification-only transaction. Older Git
         # versions which do not invoke the guard must never reach deletion.

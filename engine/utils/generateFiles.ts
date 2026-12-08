@@ -1,13 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {
-  BROKEN_IMPORTS_JSON_PATH,
-  BROKEN_IMPORTS_MD_PATH,
-  MISSING_MODULES_CSV_PATH,
-  MODULE_SUMMARY_PATH,
-  RECOVERY_PLAN_PATH,
-  REPORT_FOLDER,
-} from "../lib/constants";
+import { REPORT_FOLDER } from "../lib/constants";
 import { formatFsError, writeTextFile } from "../lib/fs-utils";
 import type {
   BrokenImport,
@@ -15,13 +8,13 @@ import type {
   ModuleSummaryJson,
 } from "../lib/types";
 
-export function ensureReportsFolder() {
+export function ensureReportsFolder(reportFolder: string = REPORT_FOLDER) {
   try {
-    fs.mkdirSync(REPORT_FOLDER, {
+    fs.mkdirSync(reportFolder, {
       recursive: true,
     });
   } catch (err: unknown) {
-    throw new Error(formatFsError("write", REPORT_FOLDER, err));
+    throw new Error(formatFsError("write", reportFolder, err));
   }
 }
 
@@ -40,19 +33,23 @@ export function toModuleSummaryJson(item: ModuleSummary): ModuleSummaryJson {
 export function writeJson(
   brokenImports: BrokenImport[],
   ranking: ModuleSummary[],
+  reportFolder: string = REPORT_FOLDER,
 ) {
   writeTextFile(
-    BROKEN_IMPORTS_JSON_PATH,
+    path.join(reportFolder, "broken-imports.json"),
     JSON.stringify(brokenImports, null, 2),
   );
 
   writeTextFile(
-    MODULE_SUMMARY_PATH,
+    path.join(reportFolder, "module-summary.json"),
     JSON.stringify(ranking.map(toModuleSummaryJson), null, 2),
   );
 }
 
-export function writeCsv(ranking: ModuleSummary[]) {
+export function writeCsv(
+  ranking: ModuleSummary[],
+  reportFolder: string = REPORT_FOLDER,
+) {
   const rows: string[] = [];
 
   rows.push(["module", "occurrences", "files", "exports"].join(","));
@@ -79,10 +76,13 @@ export function writeCsv(ranking: ModuleSummary[]) {
     );
   }
 
-  writeTextFile(MISSING_MODULES_CSV_PATH, rows.join("\n"));
+  writeTextFile(path.join(reportFolder, "missing-modules.csv"), rows.join("\n"));
 }
 
-export function writeMarkdown(brokenImports: BrokenImport[]) {
+export function writeMarkdown(
+  brokenImports: BrokenImport[],
+  reportFolder: string = REPORT_FOLDER,
+) {
   const lines: string[] = [];
 
   lines.push("# Broken Imports");
@@ -145,10 +145,13 @@ export function writeMarkdown(brokenImports: BrokenImport[]) {
     lines.push("");
   }
 
-  writeTextFile(BROKEN_IMPORTS_MD_PATH, lines.join("\n"));
+  writeTextFile(path.join(reportFolder, "broken-imports.md"), lines.join("\n"));
 }
 
-export function writeRecoveryPlan(ranking: ModuleSummary[]) {
+export function writeRecoveryPlan(
+  ranking: ModuleSummary[],
+  reportFolder: string = REPORT_FOLDER,
+) {
   const lines: string[] = [];
 
   lines.push("# Recovery Plan");
@@ -217,5 +220,5 @@ export function writeRecoveryPlan(ranking: ModuleSummary[]) {
     lines.push("");
   });
 
-  writeTextFile(RECOVERY_PLAN_PATH, lines.join("\n"));
+  writeTextFile(path.join(reportFolder, "recovery-plan.md"), lines.join("\n"));
 }

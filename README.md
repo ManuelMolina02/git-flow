@@ -21,8 +21,8 @@
 <br />
 
 <p>
-  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/npm/v/@manuel.molinaa/git-flow-cli?style=flat-square&color=10b981&label=npm" alt="npm version" />
+  <a href="https://www.npmjs.com/package/gitflow-cli" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/npm/v/gitflow-cli?style=flat-square&color=10b981&label=npm" alt="npm version" />
   </a>
   <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-10b981?style=flat-square" alt="Node >= 18" />
   <img src="https://img.shields.io/badge/TUI-Pure%20Bash%20%2B%20ANSI-0f172a?style=flat-square" alt="Pure Bash TUI" />
@@ -40,17 +40,17 @@
 
 ```bash
 # Install globally
-npm install -g @manuel.molinaa/git-flow-cli
+npm install -g gitflow-cli
 
 # Navigate to any Git repository and launch the interactive TUI
 cd /path/to/my-project
 gitflow
 
 # Update to the latest version
-npm update -g @manuel.molinaa/git-flow-cli
+npm update -g gitflow-cli
 
 # Uninstall
-npm uninstall -g @manuel.molinaa/git-flow-cli
+npm uninstall -g gitflow-cli
 ```
 
 > [!TIP]
@@ -76,7 +76,7 @@ Released under the <a href="https://github.com/ManuelMolina02/git-flow/blob/mast
 <p>
   <a href="https://manuelmolina02.github.io/git-flow/#overview" target="_blank" rel="noopener noreferrer">Interactive Docs</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://www.npmjs.com/package/@manuel.molinaa/git-flow-cli" target="_blank" rel="noopener noreferrer">NPM</a>
+  <a href="https://www.npmjs.com/package/gitflow-cli" target="_blank" rel="noopener noreferrer">NPM</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="https://github.com/ManuelMolina02/git-flow" target="_blank" rel="noopener noreferrer">GitHub</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;

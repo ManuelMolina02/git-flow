@@ -1,7 +1,17 @@
 import fs from "fs";
 import path from "path";
-import { API_SOURCE_SNAPSHOT_PATH, ROOT } from "../lib/constants";
-import { walkFiles, normalizePath, writeTextFile, nowPtBr } from "../lib/fs-utils";
+import {
+  API_SOURCE_SNAPSHOT_PATH,
+  CODE_EXTENSIONS,
+  ROOT,
+} from "../lib/constants";
+import {
+  walkFiles,
+  normalizePath,
+  resolveWithinDir,
+  writeTextFile,
+  nowPtBr,
+} from "../lib/fs-utils";
 
 export interface GenerateSourceSnapshotOptions {
   root?: string;
@@ -19,17 +29,10 @@ export function generateSourceSnapshot(
 } {
   const root = options.root ?? ROOT;
   const sourceRelDir = options.sourceDir ?? "app/api";
-  const sourceDir = path.join(root, sourceRelDir);
+  const sourceDir = resolveWithinDir(root, sourceRelDir);
   const outputFile = options.outputFile ?? API_SOURCE_SNAPSHOT_PATH;
   const recursive = options.recursive ?? true;
-  const extensions = options.extensions ?? [
-    ".ts",
-    ".tsx",
-    ".js",
-    ".jsx",
-    ".mjs",
-    ".cjs",
-  ];
+  const extensions = options.extensions ?? CODE_EXTENSIONS;
 
   if (!fs.existsSync(sourceDir)) {
     console.log(

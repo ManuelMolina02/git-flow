@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { ROOT, SYMBOL_INDEX_PATH } from "../lib/constants";
+import { ROOT, SYMBOL_INDEX_PATH, TS_EXTENSIONS } from "../lib/constants";
 import { normalizePath, walkFiles, writeTextFile } from "../lib/fs-utils";
 import type { SymbolCacheEntry, SymbolIndexCache } from "../lib/types";
 import { indexFile, SymbolRegistry } from "./02_symbol-indexer";
@@ -83,7 +83,7 @@ export function generateSymbolIndex(
   console.log("Iniciando busca de arquivos para symbol index...");
   const discoveredPaths = scanDirs.flatMap((dir) =>
     walkFiles(path.join(root, dir), {
-      extensions: [".ts", ".tsx"],
+      extensions: TS_EXTENSIONS,
     }),
   );
   const filePaths = Array.from(new Set(discoveredPaths));

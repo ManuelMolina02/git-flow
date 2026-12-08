@@ -32,14 +32,6 @@ export class SymbolRegistry {
   values(): IndexedSymbol[] {
     return Array.from(this.symbols.values());
   }
-
-  findByName(name: string): IndexedSymbol[] {
-    return this.values().filter((s) => s.name === name);
-  }
-
-  findByCategory(category: SymbolCategory): IndexedSymbol[] {
-    return this.values().filter((s) => s.category === category);
-  }
 }
 
 function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
@@ -165,18 +157,4 @@ export function indexFile(
   });
 
   return fileRegistry.values();
-}
-
-export function indexFiles(
-  filePaths: string[],
-  rootDir: string = process.cwd(),
-): SymbolRegistry {
-  const registry = new SymbolRegistry();
-
-  for (const filePath of filePaths) {
-    const symbols = indexFile(filePath, rootDir);
-    registry.addAll(symbols);
-  }
-
-  return registry;
 }

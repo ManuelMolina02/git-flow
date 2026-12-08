@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Git Up v2.3 branch, push, merge, cleanup and destructive-safety tests.
+# GitFlow branch, push, merge, cleanup and destructive-safety tests.
 
 set -u
 source "$(cd "$(dirname "$0")" && pwd)/test-lib.sh"

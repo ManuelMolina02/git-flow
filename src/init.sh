@@ -25,7 +25,6 @@ fi
 : "${GITFLOW_VERSION:=0.0.0}"
 
 ui_enabled=0
-last_pushed_branch=''
 selector_mode='normal'
 selector_notice=''
 FLOW_GUARD_BROKEN=0
@@ -56,7 +55,7 @@ selected_branch_ref=''
 
 # Workflow State (Sincronizado com o fluxo de commit/merge)
 declare -A FLOW_CYCLE_DEFAULTS=(
-    [FLOW_WORK_BRANCH]='' [FLOW_BRANCH_CREATED]=0 [FLOW_ORIGIN_BRANCH]=''
+    [FLOW_WORK_BRANCH]='' [FLOW_BRANCH_CREATED]=0
     [FLOW_SELECTED_COUNT]='' [FLOW_COMMIT_MESSAGE]='' [FLOW_COMMIT_HASH]=''
     [FLOW_INDEX_UPDATED]=0 [FLOW_COMMIT_CREATED]=0
     [FLOW_PUSH_TARGET]='' [FLOW_FINAL_ACTION]='' [FLOW_TARGET_BRANCH]=''
@@ -65,6 +64,7 @@ declare -A FLOW_CYCLE_DEFAULTS=(
     [FLOW_REMOTE_BRANCH_DELETED]=0 [FLOW_FINAL_BRANCH]=''
 )
 declare -A FLOW_LAST_COMPLETED=()
+FLOW_ORIGIN_BRANCH=''
 FLOW_INITIAL_BRANCH=''
 FLOW_INITIAL_HEAD=''
 FLOW_INITIAL_INDEX_TREE=''
@@ -96,10 +96,12 @@ for MODULE in "${MODULES[@]}"; do
     MODULE_PATH="$ROOT_DIR/$MODULE"
 
     if [[ -f "$MODULE_PATH" && -r "$MODULE_PATH" ]]; then
-        # Valida a sintaxe básica antes de carregar para evitar crash do script
-        if ! "$BASH" -n "$MODULE_PATH"; then
-            printf '\033[31mGitFlow Error: Syntax error in module %s\033[0m\n' "$MODULE" >&2
-            exit 1
+        # Validação de sintaxe opcional em modo de desenvolvimento
+        if [[ "${GITFLOW_DEV_CHECK:-0}" == '1' ]]; then
+            if ! "$BASH" -n "$MODULE_PATH"; then
+                printf '\033[31mGitFlow Error: Syntax error in module %s\033[0m\n' "$MODULE" >&2
+                exit 1
+            fi
         fi
         if ! source "$MODULE_PATH"; then
             printf '\033[31mGitFlow Error: Could not load module: %s\033[0m\n' "$MODULE" >&2

@@ -1,7 +1,8 @@
+import { ROOT } from "../lib/constants";
 import { analyzeBrokenImports } from "../tools/00_analyze-broken-imports";
 
 try {
-  const analysis = analyzeBrokenImports(process.cwd());
+  const analysis = analyzeBrokenImports(ROOT);
   process.stdout.write(
     `${JSON.stringify({
       broken: analysis.brokenImports.length,

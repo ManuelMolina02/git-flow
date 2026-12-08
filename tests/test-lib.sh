@@ -4,11 +4,11 @@ set -u
 
 TEST_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_DIR=$(cd "$TEST_DIR/.." && pwd)
-GIT_UP="$PROJECT_DIR/bin/git-up"
-GIT_UP_WIN=$(cygpath -w "$GIT_UP")
+GITFLOW_BIN="$PROJECT_DIR/bin/git-flow"
+GITFLOW_BIN_WIN=$(cygpath -w "$GITFLOW_BIN")
 PYTHON_EXE=${PYTHON_EXE:-python}
 BASH_EXE_WIN=${BASH_EXE_WIN:-C:/Program Files/Git/bin/bash.exe}
-RUN_ROOT=${RUN_ROOT:-$(mktemp -d "${TMPDIR:-/tmp}/git-up-v23-tests.XXXXXX")}
+RUN_ROOT=${RUN_ROOT:-$(mktemp -d "${TMPDIR:-/tmp}/git-flow-v23-tests.XXXXXX")}
 ARTIFACT_ROOT=${ARTIFACT_ROOT:-$TEST_DIR/artifacts/$(basename "$RUN_ROOT")}
 RESULTS_FILE=${RESULTS_FILE:-$RUN_ROOT/results.tsv}
 
@@ -72,8 +72,8 @@ new_fixture() {
     esac
     git init --bare -q "$bare"
     git init -q -b main "$repo"
-    git -C "$repo" config user.name 'Git Up Tests'
-    git -C "$repo" config user.email 'git-up-tests@example.invalid'
+    git -C "$repo" config user.name 'GitFlow Tests'
+    git -C "$repo" config user.email 'git-flow-tests@example.invalid'
     printf 'base\n' >"$repo/base.txt"
     git -C "$repo" add base.txt
     git -C "$repo" commit -qm 'base'
@@ -100,7 +100,7 @@ pty_run() {
     "$PYTHON_EXE" "$TEST_DIR/pty_driver.py" \
         --cwd "$(cygpath -w "$repo")" \
         --bash "$BASH_EXE_WIN" \
-        --script "$GIT_UP_WIN" \
+        --script "$GITFLOW_BIN_WIN" \
         --actions "$actions" \
         --timeout "$timeout" \
         --output "$(cygpath -w "$output")"
