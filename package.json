@@ -1,6 +1,6 @@
 {
     "name": "gitflow-engine",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "GitFlow — Interactive Git workflow manager for branch, commit, push and integration workflows.",
     "license": "MIT",
     "type": "commonjs",
