@@ -67,7 +67,7 @@ export interface RunOrchestratorOptions {
   analyzeDeadCode?: boolean | undefined;
   /** Lista opcional de symbolIds (`path::name`) para extração via Semantic Slicing. */
   sliceSymbols?: string[] | undefined;
-  /** Quando verdadeiro, aplica fallback para a linha do índice se o nó não for encontrado na AST. */
+  /** Quando verdadeiro, aplica  fallback para a linha do índice se o nó não for encontrado na AST. */
   sliceFallbackToLine?: boolean | undefined;
 }
 
