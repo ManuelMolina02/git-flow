@@ -7,6 +7,22 @@ PROJECT_DIR=$(cd "$TEST_DIR/.." && pwd)
 GITFLOW_BIN="$PROJECT_DIR/bin/git-flow"
 GITFLOW_BIN_WIN=$(cygpath -w "$GITFLOW_BIN")
 PYTHON_EXE=${PYTHON_EXE:-python}
+if ! "$PYTHON_EXE" -c 'import sys' >/dev/null 2>&1; then
+    _gf_local_app=''
+    if [[ -n "${LOCALAPPDATA:-}" ]] && command -v cygpath >/dev/null 2>&1; then
+        _gf_local_app=$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || true)
+    fi
+    for _gf_py_cand in \
+        "${_gf_local_app:+$_gf_local_app/Python/bin/python.exe}" \
+        python3; do
+        [[ -n "$_gf_py_cand" ]] || continue
+        if "$_gf_py_cand" -c 'import sys' >/dev/null 2>&1; then
+            PYTHON_EXE="$_gf_py_cand"
+            break
+        fi
+    done
+    unset _gf_local_app _gf_py_cand
+fi
 BASH_EXE_WIN=${BASH_EXE_WIN:-C:/Program Files/Git/bin/bash.exe}
 RUN_ROOT=${RUN_ROOT:-$(mktemp -d "${TMPDIR:-/tmp}/git-flow-v23-tests.XXXXXX")}
 ARTIFACT_ROOT=${ARTIFACT_ROOT:-$TEST_DIR/artifacts/$(basename "$RUN_ROOT")}
@@ -101,6 +117,27 @@ pty_run() {
         --cwd "$(cygpath -w "$repo")" \
         --bash "$BASH_EXE_WIN" \
         --script "$GITFLOW_BIN_WIN" \
+        --actions "$actions" \
+        --timeout "$timeout" \
+        --output "$(cygpath -w "$output")"
+    local rc=$?
+    printf '%s\t%s' "$rc" "$output"
+}
+
+pty_run_cmd() {
+    local repo=$1 name=$2 subcmd=$3 actions=$4 timeout=${5:-25}
+    if [[ -z "$repo" || ! -d "$repo/.git" ]]; then
+        printf 'invalid fixture repository refused: %s\n' "$repo" >&2
+        return 97
+    fi
+    local safe_name
+    safe_name=$(printf '%s' "$name" | tr -cs '[:alnum:]_.-' '_')
+    local output="$RUN_ROOT/$safe_name.pty.log"
+    "$PYTHON_EXE" "$TEST_DIR/pty_driver.py" \
+        --cwd "$(cygpath -w "$repo")" \
+        --bash "$BASH_EXE_WIN" \
+        --script "$GITFLOW_BIN_WIN" \
+        --arg "$subcmd" \
         --actions "$actions" \
         --timeout "$timeout" \
         --output "$(cygpath -w "$output")"

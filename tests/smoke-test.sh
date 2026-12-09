@@ -52,11 +52,11 @@ make_conflict_history() {
 make_change_fixture() {
     local label=$1 repo
     repo=$(new_fixture "$label")
-    mkdir -p "$repo/src/nested" "$repo/docs"
+    mkdir -p "$repo/src/nested" "$repo/flow"
     printf 'delete me\n' >"$repo/delete.txt"
     printf 'rename me\n' >"$repo/old-name.txt"
     printf 'nested base\n' >"$repo/src/nested/tracked.txt"
-    printf 'docs base\n' >"$repo/docs/guide.md"
+    printf 'flow base\n' >"$repo/flow/guide.md"
     git -C "$repo" add .
     git -C "$repo" commit -qm 'fixture files'
     git -C "$repo" push -q
@@ -68,7 +68,7 @@ make_change_fixture() {
     git -C "$repo" mv old-name.txt 'renamed file [v2].txt'
     printf 'nested modified\n' >>"$repo/src/nested/tracked.txt"
     printf 'untracked special\n' >"$repo/src/nested/space [x] #?.txt"
-    printf 'search path\n' >"$repo/docs/find-by-path.txt"
+    printf 'search path\n' >"$repo/flow/find-by-path.txt"
     printf '%s' "$repo"
 }
 
@@ -142,7 +142,7 @@ fi
 # preservation and Ctrl+A/Ctrl+D in one stateful selector session.
 actions="$(action 0.4 $'n\n')"
 for key in a m d r c u x; do actions+=",$(action 0.25 "f$key")"; done
-actions+=",$(action 0.25 '/'),$(action 0.25 $'find-by-path\n'),$(action 0.25 '/'),$(action 0.25 $'docs/find-by-path\n'),$(action 0.25 'fu'),$(action 0.25 '/'),$(action 0.25 $'docs\n'),$(action 0.25 '/'),$(action 0.25 $'definitely-no-result\n'),$(action 0.25 '/'),$(action 0.25 $'\n'),$(action 0.25 'fx'),$(action 0.25 $'\001'),$(action 0.25 $'\004'),$(action 0.25 $'\033')"
+actions+=",$(action 0.25 '/'),$(action 0.25 $'find-by-path\n'),$(action 0.25 '/'),$(action 0.25 $'flow/find-by-path\n'),$(action 0.25 'fu'),$(action 0.25 '/'),$(action 0.25 $'flow\n'),$(action 0.25 '/'),$(action 0.25 $'definitely-no-result\n'),$(action 0.25 '/'),$(action 0.25 $'\n'),$(action 0.25 'fx'),$(action 0.25 $'\001'),$(action 0.25 $'\004'),$(action 0.25 $'\033')"
 run_pty "$repo" filters-search "$actions" 20
 
 for spec in 'A|Filter: A' 'M|Filter: M' 'D|Filter: D' 'R|Filter: R' 'C|Filter: C'; do
@@ -157,12 +157,12 @@ if assert_contains "$pty_output" 'Filter: ?'; then record_pass 'filtro: U'; else
 actions="$(action 0.3 $'n\n'),$(action 0.3 '/'),$(action 0.3 $'find-by-path\n')"
 run_pty "$repo" search-name "$actions" 3
 if assert_contains "$pty_output" 'Search: find-by-path'; then record_pass 'busca: por nome'; else record_fail MEDIUM 'busca: por nome' 'busca não aplicada' 'indicador ausente' 'Search: find-by-path' "$repo" "$pty_output"; fi
-actions="$(action 0.3 $'n\n'),$(action 0.3 '/'),$(action 0.3 $'docs/find-by-path\n')"
+actions="$(action 0.3 $'n\n'),$(action 0.3 '/'),$(action 0.3 $'flow/find-by-path\n')"
 run_pty "$repo" search-path "$actions" 3
-if assert_contains "$pty_output" 'Search: docs/find-by-path'; then record_pass 'busca: por caminho'; else record_fail MEDIUM 'busca: por caminho' 'path não encontrado' 'indicador ausente' 'Search: docs/find-by-path' "$repo" "$pty_output"; fi
-actions="$(action 0.3 $'n\n'),$(action 0.3 'fu'),$(action 0.3 '/'),$(action 0.3 $'docs\n')"
+if assert_contains "$pty_output" 'Search: flow/find-by-path'; then record_pass 'busca: por caminho'; else record_fail MEDIUM 'busca: por caminho' 'path não encontrado' 'indicador ausente' 'Search: flow/find-by-path' "$repo" "$pty_output"; fi
+actions="$(action 0.3 $'n\n'),$(action 0.3 'fu'),$(action 0.3 '/'),$(action 0.3 $'flow\n')"
 run_pty "$repo" filter-search-combined "$actions" 3
-if grep -Fq 'Filter: ?   Search: docs' "$pty_output"; then record_pass 'busca: filtro + busca combinados'; else record_fail MEDIUM 'busca: filtro + busca combinados' 'estado combinado não observado' 'indicadores não coexistiram' 'filtro U e busca docs simultâneos' "$repo" "$pty_output"; fi
+if grep -Fq 'Filter: ?   Search: flow' "$pty_output"; then record_pass 'busca: filtro + busca combinados'; else record_fail MEDIUM 'busca: filtro + busca combinados' 'estado combinado não observado' 'indicadores não coexistiram' 'filtro U e busca flow simultâneos' "$repo" "$pty_output"; fi
 actions="$(action 0.3 $'n\n'),$(action 0.3 '/'),$(action 0.3 $'definitely-no-result\n')"
 run_pty "$repo" search-zero "$actions" 3
 if assert_contains "$pty_output" 'No changes match the current filter/search.'; then record_pass 'busca: zero resultados'; else record_fail MEDIUM 'busca: zero resultados' 'estado vazio não foi exibido' 'mensagem ausente' 'mensagem explícita de zero resultados' "$repo" "$pty_output"; fi

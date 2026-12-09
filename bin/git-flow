@@ -37,15 +37,58 @@ ROOT_DIR=$(cd -P -- "$SCRIPT_DIR/.." 2>/dev/null && pwd -P) || bootstrap_error '
 PACKAGE_ROOT="$ROOT_DIR"
 
 case "${1:-}" in
-    context|audit|recover|init)
+    context|audit|init)
         subcommand="$1"
         shift
-        node "$PACKAGE_ROOT/engine/dist/root/${subcommand}.js" --root "$(pwd -P)" "$@"
+        node "$PACKAGE_ROOT/src/engine/dist/root/${subcommand}.js" --root "$(pwd -P)" "$@"
         exit $?
+        ;;
+    recover)
+        shift
+        _gf_recover_mode='auto'
+        for _gf_arg in "$@"; do
+            case "$_gf_arg" in
+                --headless|--no-tui)
+                    _gf_recover_mode='headless'
+                    break
+                    ;;
+                -i|--interactive)
+                    _gf_recover_mode='tui'
+                    break
+                    ;;
+            esac
+        done
+        if [[ "$_gf_recover_mode" == 'auto' ]]; then
+            if [[ -t 0 && -t 1 ]]; then
+                _gf_recover_mode='tui'
+            else
+                _gf_recover_mode='headless'
+            fi
+        fi
+        if [[ "$_gf_recover_mode" == 'tui' ]]; then
+            REVISE_ENTRY_MODE='recover'
+            [[ -f "$ROOT_DIR/src/main/revise/init.sh" && -r "$ROOT_DIR/src/main/revise/init.sh" ]] || bootstrap_error 'Missing or unreadable bootstrap: src/main/revise/init.sh'
+            source "$ROOT_DIR/src/main/revise/init.sh" || bootstrap_error 'Could not initialize the Revise workflow.'
+            revise_main "$@"
+            exit $?
+        fi
+        node "$PACKAGE_ROOT/src/engine/dist/root/recover.js" --root "$(pwd -P)" "$@"
+        exit $?
+        ;;
+    revise)
+        shift
+        REVISE_ENTRY_MODE='revise'
+        [[ -f "$ROOT_DIR/src/main/revise/init.sh" && -r "$ROOT_DIR/src/main/revise/init.sh" ]] || bootstrap_error 'Missing or unreadable bootstrap: src/main/revise/init.sh'
+        source "$ROOT_DIR/src/main/revise/init.sh" || bootstrap_error 'Could not initialize the Revise workflow.'
+        revise_main "$@"
+        exit $?
+        ;;
+    save)
+        shift
         ;;
 esac
 
-[[ -f "$ROOT_DIR/src/init.sh" && -r "$ROOT_DIR/src/init.sh" ]] || bootstrap_error 'Missing or unreadable bootstrap: src/init.sh'
-source "$ROOT_DIR/src/init.sh" || bootstrap_error 'Could not initialize the application.'
+[[ -f "$ROOT_DIR/src/main/save/init.sh" && -r "$ROOT_DIR/src/main/save/init.sh" ]] || bootstrap_error 'Missing or unreadable bootstrap: src/main/save/init.sh'
+source "$ROOT_DIR/src/main/save/init.sh" || bootstrap_error 'Could not initialize the application.'
 
 main "$@"

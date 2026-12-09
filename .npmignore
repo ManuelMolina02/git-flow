@@ -1,12 +1,13 @@
 # Development and test files
 tests/
-engine/*
-!engine/dist/
-!engine/dist/**
-engine/**/*.ts
-!engine/dist/**/*.d.ts
-engine/tsconfig.json
-engine/README.md
+docs/
+src/engine/*
+!src/engine/dist/
+!src/engine/dist/**
+src/engine/**/*.ts
+!src/engine/dist/**/*.d.ts
+src/engine/tsconfig.json
+src/engine/README.md
 
 # Repository metadata
 .git/
@@ -35,7 +36,7 @@ pnpm-debug.log*
 
 # Local packed releases & generated artifacts
 *.tgz
-docs/reports/
+flow/
 .gitflow-cache.json
 .npmrc
 

@@ -62,10 +62,12 @@ npm uninstall -g gitflow-engine
 
 | Command           | Purpose                                                                                  | Primary Outputs                                                            |
 | :---------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| `gitflow` / `save`| Launches the interactive Git commit, branch, push, and integration TUI                   | Staged commits, branch sync/merge                                          |
+| `gitflow revise`  | Interactive AST broken-import, dead-code &amp; recovery TUI with transactional `tsc` Verify &amp; Rollback | In-place AST fixes, `context.config.json`, `flow/reports/revise-journal.json` |
 | `gitflow init`    | Generates a clean `context.config.json` template in the project root                     | `context.config.json`                                                      |
-| `gitflow context` | Runs the full context &amp; audit orchestrator                                           | `docs/mapping/`, `docs/architecture/`, `docs/reports/`                     |
-| `gitflow audit`   | Runs TypeScript AST/TypeChecker broken-import diagnostics (and optional dead-code check) | `docs/reports/broken-imports.*`, `module-summary.json`, `recovery-plan.md` |
-| `gitflow recover` | Searches Git history for missing exported symbols and extracts AST declarations          | `docs/reports/recovery/<Symbol>.ts`                                        |
+| `gitflow context` | Runs the full context &amp; audit orchestrator (including `symbol-usages.*`)              | `flow/mapping/symbol-{index,usages}.*`, `flow/architecture/`, `flow/reports/` |
+| `gitflow audit`   | Runs TypeScript AST/TypeChecker broken-import diagnostics (and optional dead-code check) | `flow/reports/broken-imports.*`, `module-summary.json`, `recovery-plan.md` |
+| `gitflow recover` | Interactive recovery TUI in TTY (`--headless` / `--no-tui` for batch Git AST recovery)   | `flow/reports/recovery/<Symbol>.ts` or restored module exports             |
 
 ---
 

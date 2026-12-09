@@ -410,13 +410,26 @@ Selected: <span class="t-emerald">4 / 12</span>
                   </tr>
                   <tr>
                     <td class="cmd-cell">
-                      <code class="cmd-pill">gitflow context</code>
-                      <p class="cmd-desc" data-i18n-html="engine.cmdContextPurposeHtml">Runs the incremental symbol
-                        index, reference graph, import maps, and audit orchestrator</p>
+                      <code class="cmd-pill">gitflow revise</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdRevisePurposeHtml">Interactive AST triage TUI with
+                        stale-import cleanup, transactional <code>tsc</code> verify &amp; rollback</p>
                     </td>
                     <td class="outputs-cell">
                       <div class="output-pills">
-                        <code>flow/mapping/</code>
+                        <code>flow/reports/revise-journal.json</code>
+                        <code>context.config.json</code>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="cmd-cell">
+                      <code class="cmd-pill">gitflow context</code>
+                      <p class="cmd-desc" data-i18n-html="engine.cmdContextPurposeHtml">Runs the incremental symbol
+                        index, export usages map (<code>symbol-usages.*</code>), reference graph, import maps, and audit orchestrator</p>
+                    </td>
+                    <td class="outputs-cell">
+                      <div class="output-pills">
+                        <code>flow/mapping/symbol-usages.*</code>
                         <code>flow/architecture/</code>
                         <code>flow/reports/</code>
                       </div>

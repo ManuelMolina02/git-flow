@@ -52,13 +52,14 @@ def main() -> int:
     parser.add_argument("--cwd", required=True)
     parser.add_argument("--bash", required=True)
     parser.add_argument("--script", required=True)
+    parser.add_argument("--arg", action="append", default=[], dest="script_args")
     parser.add_argument("--actions", default="")
     parser.add_argument("--timeout", type=float, default=15.0)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
     process = PtyProcess.spawn(
-        [args.bash, args.script],
+        [args.bash, args.script, *args.script_args],
         cwd=args.cwd,
         env={**os.environ, "TERM": "xterm-256color", "GIT_PAGER": "cat"},
         dimensions=(40, 140),

@@ -80,8 +80,10 @@
         colOutputs: 'Primary Outputs',
         cmdInitPurposeHtml:
           'Generates a clean <code>context.config.json</code> template in the project root',
+        cmdRevisePurposeHtml:
+          'Interactive AST triage TUI with stale-import cleanup, transactional <code>tsc</code> verify &amp; rollback',
         cmdContextPurposeHtml:
-          'Runs the incremental symbol index, reference graph, import maps, and audit orchestrator',
+          'Runs the incremental symbol index, export usages map (<code>symbol-usages.*</code>), reference graph, import maps, and audit orchestrator',
         cmdAuditPurposeHtml:
           'Runs AST/TypeChecker broken-import diagnostics (and optional dead-code check)',
         cmdRecoverPurposeHtml:
@@ -205,8 +207,10 @@
         colOutputs: 'Saídas Principais',
         cmdInitPurposeHtml:
           'Gera um modelo limpo de <code>context.config.json</code> na raiz do projeto',
+        cmdRevisePurposeHtml:
+          'TUI interativa de triagem AST com co-limpeza de imports obsoletos, verificação <code>tsc</code> transacional e rollback',
         cmdContextPurposeHtml:
-          'Executa o índice incremental de símbolos, grafo de referências, mapas de imports e auditorias',
+          'Executa o índice incremental de símbolos, mapa de uso de exports (<code>symbol-usages.*</code>), grafo de referências, mapas de imports e auditorias',
         cmdAuditPurposeHtml:
           'Executa diagnósticos AST/TypeChecker de imports quebrados (e análise opcional de código morto)',
         cmdRecoverPurposeHtml:
@@ -330,8 +334,10 @@
         colOutputs: 'Salidas Principales',
         cmdInitPurposeHtml:
           'Genera una plantilla limpia de <code>context.config.json</code> en la raíz del proyecto',
+        cmdRevisePurposeHtml:
+          'TUI interactiva de triaje AST con limpieza de imports obsoletos, verificación <code>tsc</code> transaccional y rollback',
         cmdContextPurposeHtml:
-          'Ejecuta el índice incremental de símbolos, grafo de referencias, mapas de imports y auditorías',
+          'Ejecuta el índice incremental de símbolos, mapa de uso de exports (<code>symbol-usages.*</code>), grafo de referencias, mapas de imports y auditorías',
         cmdAuditPurposeHtml:
           'Ejecuta diagnósticos AST/TypeChecker de imports rotos (y análisis opcional de código muerto)',
         cmdRecoverPurposeHtml:
