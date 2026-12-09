@@ -7,7 +7,7 @@
   <title>GitFlow — Interactive Git TUI &amp; TypeScript AST Engine</title>
   <meta name="description"
     content="Zero-flicker interactive Git workflow TUI paired with an incremental TypeScript AST Context & Audit Engine." />
-  <link rel="stylesheet" href="./assets/docs.css" />
+  <link rel="stylesheet" href="./assets/flow.css" />
 </head>
 
 <body>
@@ -416,9 +416,9 @@ Selected: <span class="t-emerald">4 / 12</span>
                     </td>
                     <td class="outputs-cell">
                       <div class="output-pills">
-                        <code>docs/mapping/</code>
-                        <code>docs/architecture/</code>
-                        <code>docs/reports/</code>
+                        <code>flow/mapping/</code>
+                        <code>flow/architecture/</code>
+                        <code>flow/reports/</code>
                       </div>
                     </td>
                   </tr>
@@ -430,7 +430,7 @@ Selected: <span class="t-emerald">4 / 12</span>
                     </td>
                     <td class="outputs-cell">
                       <div class="output-pills">
-                        <code>docs/reports/broken-imports.*</code>
+                        <code>flow/reports/broken-imports.*</code>
                         <code>recovery-plan.md</code>
                       </div>
                     </td>
@@ -444,7 +444,7 @@ Selected: <span class="t-emerald">4 / 12</span>
                     </td>
                     <td class="outputs-cell">
                       <div class="output-pills">
-                        <code>docs/reports/recovery/&lt;Symbol&gt;.ts</code>
+                        <code>flow/reports/recovery/&lt;Symbol&gt;.ts</code>
                       </div>
                     </td>
                   </tr>
@@ -553,8 +553,8 @@ Selected: <span class="t-emerald">4 / 12</span>
             even on large codebases.
           </p>
           <div class="artifact-pill-row">
-            <code>docs/mapping/symbol-index.json</code>
-            <code>docs/architecture/reference-graph.json</code>
+            <code>flow/mapping/symbol-index.json</code>
+            <code>flow/architecture/reference-graph.json</code>
           </div>
         </article>
 
@@ -575,7 +575,7 @@ Selected: <span class="t-emerald">4 / 12</span>
               <button type="button" class="copy-btn" data-i18n="ui.copy">Copy</button>
             </div>
             <pre><code><span class="syn-comment" data-i18n="engine.capSliceComment"># Extract specific AST symbol blocks</span>
-<span class="syn-cmd">gitflow</span> context <span class="syn-flag">--skip-docs --skip-audit</span> \
+<span class="syn-cmd">gitflow</span> context <span class="syn-flag">--skip-flow --skip-audit</span> \
   <span class="syn-flag">--slice</span> <span class="syn-str">"./src/auth/session.ts::handleLogout"</span> <span class="syn-flag">--fallback</span></code></pre>
           </div>
         </article>
@@ -696,7 +696,7 @@ Selected: <span class="t-emerald">4 / 12</span>
   </footer>
 
   <script src="./assets/i18n.js"></script>
-  <script src="./assets/docs.js"></script>
+  <script src="./assets/flow.js"></script>
 </body>
 
 </html>

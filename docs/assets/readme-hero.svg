@@ -41,9 +41,7 @@
   <text x="76" y="55" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5" fill="#f8fafc">GITFLOW</text>
 
   <!-- Right Pill -->
-  <rect x="694" y="34" width="218" height="28" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
-  <circle cx="712" cy="48" r="3.5" fill="#10b981" />
-  <text x="724" y="52" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="11.5" fill="#94a3b8">Pure Bash TUI  ·  TS AST</text>
+  <rect x="694" y="34" width="218" height="28" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1" /> 
 
   <!-- Headline & Subtitle -->
   <text x="48" y="114" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-0.5" fill="#f8fafc">
@@ -79,12 +77,6 @@
   <circle cx="412" cy="222" r="4" fill="#475569" />
   <text x="424" y="226" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="12.5" fill="#94a3b8">Push</text>
 
-  <!-- Divider -->
-  <line x1="484" y1="211" x2="484" y2="233" stroke="#1e293b" stroke-width="1.5" />
-
-  <!-- AST Engine Commands -->
-  <text x="506" y="226" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="12" fill="#64748b">AST:</text>
-  <text x="546" y="226" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="12.5" fill="#cbd5e1">
-    <tspan fill="#10b981">init</tspan>  ·  <tspan fill="#22d3ee">context</tspan>  ·  --slice  ·  audit  ·  recover
-  </text>
+  
+   
 </svg>

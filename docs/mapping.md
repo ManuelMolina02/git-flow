@@ -57,6 +57,7 @@ Biblioteca compartilhada da engine TypeScript AST: resolução de CLI/raiz (`cli
 ## `engine/root/`
 
 Entrypoints compilados para `engine/dist/root/`:
+
 - `init.ts` (`gitflow init`): gera template `context.config.json`.
 - `context.ts` (`gitflow context`): orquestrador completo de mapeamento, auditoria, dead-code e semantic slicing.
 - `audit.ts` (`gitflow audit`): auditoria de imports quebrados e análise opcional de dead-code.
@@ -97,7 +98,7 @@ Metadados e configuração de distribuição npm do pacote `gitflow-engine`, exp
 
 ## `README.md`
 
-Documentação principal de instalação e uso do `gitflow-engine` e link para a documentação interativa em `docs/`.
+Documentação principal de instalação e uso do `gitflow-engine` e link para a documentação interativa em `flow/`.
 
 ## `CHANGELOG.md`
 
